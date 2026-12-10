@@ -44,7 +44,7 @@ The percentages (20%, 30%) and the minimum (5) are business parameters; the pred
 - **Main metric:** MAE (mean absolute error, in score points). Secondary: RMSE, and Spearman rank correlation (decisions use the *ranking*).
 - **Cost of errors:** under-predicting a future hit (we skip it) is worse than over-predicting an average show (we review it and drop it): a missed hit cannot be recovered after the season starts. We therefore also report **top-tier recall**: of the season's real top 20% (at least 5 shows), how many are in our shortlist.
 - **Known limit:** recent test anime passed the 500-vote rule only if already popular, so results are slightly optimistic for little-known new shows.
-- **Deployment criteria:** the model must beat the baseline "always predict the training mean" by at least 15% MAE on the test years, and must not be worse than the baseline on any of four groups checked separately: TV, Movie, ONA, and OVA & specials (OVA, Special, TV Special).
+- **Deployment criteria:** the model must beat the baseline "always predict the training mean" by at least 15% MAE on the test years, must also beat the stronger baseline "mean score of 2018–2020 anime of the same type", and must not be worse than the baseline on any of four groups checked separately: TV, Movie, ONA, and OVA & specials (OVA, Special, TV Special).
 
 ## 5 · Making Predictions
 
@@ -80,14 +80,14 @@ Gaps are kept as information: a missing category becomes "Unknown"; a missing nu
 
 - **One global model** for all shows.
 - **Candidates:** mean baseline → linear regression → random forest → gradient boosting, compared in MLflow.
-- **Retraining:** once per season, after the previous season's scores have stabilised, or earlier if drift is detected (block 10).
+- **Retraining:** every 3 months, before each season, or earlier if drift is detected (block 10). The newest usable data is one season behind. The new model replaces the current one only if its MAE is not higher on the newest finished season, kept out of both trainings.
 - **Time budget:** minutes on a laptop CPU; every run reproducible through the DVC pipeline.
 
 ---
 
 ## 10 · Monitoring
 
-- **Value metric (delayed):** one season after each batch, compare predicted vs actual scores of that season: MAE and top-tier recall (real top shows caught by the shortlist). Alert if MAE is more than 20% worse than at deployment.
+- **Value metric (delayed):** one season after each batch, compare predicted vs actual scores of that season: MAE and top-tier recall (real top shows caught by the shortlist). If MAE is more than 20% worse than at deployment: investigate after one season, review features and model type after two in a row.
 - **Proxies (immediate, no labels needed):**
   - input drift: distribution of `type`, `source`, genres and studios in new requests vs the training data (Alibi Detect);
   - share of "Unknown" values and of studios never seen in training;
@@ -108,4 +108,4 @@ Gaps are kept as information: a missing category becomes "Unknown"; a missing nu
 
 - v0.1 (2026-12-08): first draft, Milestone 1.
 - v0.2 (2026-12-09): Decisions become rank-based (top 20% / bottom 30%) with a minimum shortlist of 5 and tie rules; Impact Simulation and Monitoring use top-tier recall; studio/producer count left to the features step.
-- v0.3 (2026-12-10): cleaning drops shows still airing and the "Award Winning" genre, new split counts; deployment rule checks four groups; episode flag removed.
+- v0.3 (2026-12-10): cleaning drops shows still airing and the "Award Winning" genre, new split counts; deployment rule checks four groups; episode flag removed; second baseline; retraining every season with a replacement rule.
