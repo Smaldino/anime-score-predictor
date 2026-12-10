@@ -1,0 +1,150 @@
+
+======================================================================
+1. Shape
+======================================================================
+Rows: 28,858 | Columns: 58
+
+======================================================================
+2. Target (score)
+======================================================================
+Titles with a score: 18,735 (64.9%)
+count    18735.000
+mean         6.400
+std          0.891
+min          1.890
+25%          5.780
+50%          6.370
+75%          7.030
+max          9.300
+
+======================================================================
+3. Vote counts (scored_by) among scored titles -> minimum-vote threshold
+======================================================================
+count      18735.0
+mean       29869.0
+std       121379.0
+min          101.0
+10%          167.0
+25%          340.0
+50%         1545.0
+75%        10116.0
+90%        56722.0
+max      2954863.0
+
+Titles kept at each threshold:
+  scored_by >=     0: 18,735
+  scored_by >=   100: 18,735
+  scored_by >=   500: 12,903
+  scored_by >=  1000: 10,661
+  scored_by >=  5000:  6,088
+
+======================================================================
+4. Scored titles per year -> time-based split cut-offs
+======================================================================
+Scored titles with no usable year: 14
+year_filled
+2000    211
+2001    342
+2002    320
+2003    350
+2004    357
+2005    362
+2006    435
+2007    416
+2008    431
+2009    486
+2010    522
+2011    609
+2012    674
+2013    669
+2014    770
+2015    709
+2016    827
+2017    830
+2018    819
+2019    754
+2020    731
+2021    836
+2022    809
+2023    764
+2024    665
+2025    332
+
+Before 2000: 3,691 titles
+  Proposed train <= 2021: 16,151 titles
+  Proposed val 2022-2023: 1,573 titles
+  Proposed test 2024-2025: 997 titles
+
+======================================================================
+5. Missing values in pre-airing feature columns (scored titles)
+======================================================================
+season          72.8 %
+year            72.8 %
+licensors       72.7 %
+demographics    72.3 %
+producers       39.7 %
+themes          35.8 %
+studios         22.7 %
+genres          13.3 %
+episodes         0.8 %
+rating           0.4 %
+aired_from       0.1 %
+type             0.0 %
+duration         0.0 %
+source           0.0 %
+
+======================================================================
+6. Categorical features: distinct values and top 5
+======================================================================
+
+type (10 distinct)
+type
+TV       5128
+OVA      3499
+Movie    2825
+ONA      2355
+Music    2284
+
+source (17 distinct)
+source
+Original        6183
+Manga           4963
+Game            1204
+Unknown         1190
+Visual novel    1149
+
+rating (7 distinct)
+rating
+PG-13 - Teens 13 or older         8498
+G - All Ages                      4920
+Rx - Hentai                       1564
+R - 17+ (violence & profanity)    1445
+R+ - Mild Nudity                  1124
+
+season (5 distinct)
+season
+NaN       13645
+spring     1626
+fall       1473
+winter     1051
+summer      940
+
+demographics (8 distinct)
+demographics
+NaN        13543
+Shounen     1951
+Kids        1543
+Seinen      1011
+Shoujo       480
+
+======================================================================
+7. Multi-value text columns (sample) -> how lists are encoded
+======================================================================
+genres: ['Action, Award Winning, Sci-Fi', 'Action, Sci-Fi', 'Action, Adventure, Sci-Fi']
+themes: ['Adult Cast, Space', 'Adult Cast, Space', 'Adult Cast']
+studios: ['Sunrise', 'Bones', 'Madhouse']
+
+======================================================================
+8. Leakage columns present (inspected only, never used as features)
+======================================================================
+['scored_by', 'rank', 'popularity', 'members', 'favorites', 'status', 'airing', 'aired_to']
