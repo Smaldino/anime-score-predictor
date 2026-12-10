@@ -46,3 +46,8 @@ extend-select = ["I"]  # Add import sorting
 known-first-party = ["anime_score"]
 force-sort-within-sections = true
 
+[dependency-groups]
+dev = [
+    "dvc>=3.67.1",
+]
+
