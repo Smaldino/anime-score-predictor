@@ -10,12 +10,19 @@ Rules applied, in order (letters match the project page in Notion):
     A      keep only titles with at least `min_votes` votes (reliable labels);
            the vote count is used to choose rows, then dropped (never a feature)
     C      keep only real shows: TV, Movie, OVA, ONA, Special, TV Special
-    D      drop adult titles (rating "Rx - Hentai")
+    D      drop adult titles (rating "Rx - Hentai", or genre "Hentai")
+    H      keep only shows that have finished airing: the score of a show still on air
+           can change; `status` chooses rows, then is dropped (never a feature)
     B      year and season taken from the start date `aired_from`
-           (the `year`/`season` columns are ~73% empty); rows with no year are dropped
+           (the `year`/`season` columns are ~73% empty); rows with no year are dropped;
+           when only the year is known, the season is left empty (see `is_year_only`)
     G      `duration` text ("1 hr 5 min per ep") turned into minutes (65.0)
     E      keep only pre-airing feature columns; `licensors` and every
-           post-airing column (members, rank, popularity, ...) are left out
+           post-airing column (members, rank, popularity, ...) are left out; the genre
+           "Award Winning" is removed, because awards are given after airing
+
+Before anything is written, `check_clean` verifies that the result is valid (DR-10 in
+docs/requirements.md) and stops the script if it is not.
 
 What is deliberately NOT done here: filling gaps (rule F) and encoding lists such as
 genres. Those need statistics (e.g. the typical episode count) that must be learned
@@ -51,10 +58,15 @@ TARGET = "score"
 VOTES = "scored_by"
 KEEP_TYPES = ("TV", "Movie", "OVA", "ONA", "Special", "TV Special")  # rule C
 ADULT_RATING_PREFIX = "Rx"  # rule D: "Rx - Hentai"
+ADULT_GENRE = "Hentai"  # rule D: a few adult titles carry the genre but not the rating
+FINISHED_STATUS = "Finished Airing"  # rule H
+POST_AIRING_GENRES = ("Award Winning",)  # rule E: genre labels that reveal the future
+LIST_SEPARATOR = ", "  # genres are stored as "Comedy, Drama"
+SCORE_RANGE = (1.0, 10.0)  # valid values of the target on MyAnimeList
 
 # Identifier columns: kept for traceability (which anime is this row?), never features.
 ID_COLUMNS = ["mal_id", "title"]
-# Pre-airing columns copied as they are (rule E). `licensors` is excluded on purpose.
+# Pre-airing columns copied from the raw file (rule E; only `genres` is edited). `licensors` is excluded on purpose.
 FEATURE_COLUMNS = [
     "type",
     "source",
@@ -67,7 +79,20 @@ FEATURE_COLUMNS = [
     "demographics",
 ]
 # Every column the raw file must contain for this script to work.
-REQUIRED_COLUMNS = [*ID_COLUMNS, TARGET, VOTES, "aired_from", "year", "duration", *FEATURE_COLUMNS]
+REQUIRED_COLUMNS = [
+    *ID_COLUMNS,
+    TARGET,
+    VOTES,
+    "status",
+    "aired_from",
+    "aired_string",
+    "year",
+    "duration",
+    *FEATURE_COLUMNS,
+]
+# The allowed list (DR-4): the output has exactly these columns. Anything else is refused,
+# so a new leaky column cannot slip in unnoticed.
+OUTPUT_COLUMNS = [*ID_COLUMNS, TARGET, "year", "season", "duration_min", *FEATURE_COLUMNS]
 
 # Month of the start date -> anime season (the convention MyAnimeList uses).
 MONTH_TO_SEASON = {
@@ -101,6 +126,51 @@ def parse_duration_minutes(text: object) -> float:
     if not parts:
         return float("nan")
     return round(sum(float(value) * _UNIT_TO_MINUTES[unit.lower()] for value, unit in parts), 2)
+
+
+def has_label(text: object, label: str) -> bool:
+    """True if `label` is one of the entries of a list column ("Comedy, Drama")."""
+    return isinstance(text, str) and label in text.split(LIST_SEPARATOR)
+
+
+def remove_labels(text: object, labels: tuple[str, ...]) -> object:
+    """Remove `labels` from a list column; an entry left with nothing becomes a gap.
+
+    Example: "Award Winning, Drama" -> "Drama"; "Award Winning" -> NaN.
+    """
+    if not isinstance(text, str):
+        return float("nan")
+    kept = [label for label in text.split(LIST_SEPARATOR) if label not in labels]
+    return LIST_SEPARATOR.join(kept) if kept else float("nan")
+
+
+def is_year_only(aired_string: pd.Series) -> pd.Series:
+    """True where only the start year is known ("1969", "1969 to 1970").
+
+    The raw file stores such dates as 1 January of that year, which would wrongly turn
+    every one of them into a winter show.
+    """
+    return aired_string.fillna("").str.fullmatch(r"\s*\d{4}(?:\s+to\s+.*)?\s*")
+
+
+def check_clean(df: pd.DataFrame) -> None:
+    """DR-10: stop with a clear message if the cleaned table is not valid."""
+    problems = []
+    if list(df.columns) != OUTPUT_COLUMNS:
+        problems.append(f"columns differ from the allowed list: {list(df.columns)}")
+    else:
+        if df.empty:
+            problems.append("no rows left after cleaning")
+        if df["mal_id"].isna().any() or df["mal_id"].duplicated().any():
+            problems.append("mal_id is missing or repeated")
+        if not df[TARGET].between(*SCORE_RANGE).all():  # a missing score also fails
+            problems.append(f"score missing or outside {SCORE_RANGE}")
+        if not df["type"].isin(KEEP_TYPES).all():
+            problems.append("unexpected type")
+        if df["year"].isna().any():
+            problems.append("start year missing")
+    if problems:
+        raise ValueError("cleaned data is not valid: " + "; ".join(problems))
 
 
 def load_raw(path: Path) -> pd.DataFrame:
@@ -140,14 +210,19 @@ def clean(raw: pd.DataFrame, min_votes: int) -> tuple[pd.DataFrame, list[dict]]:
     record("C: real shows only", df)
 
     is_adult = df["rating"].fillna("").str.startswith(ADULT_RATING_PREFIX)
+    is_adult |= df["genres"].map(lambda text: has_label(text, ADULT_GENRE))
     df = df[~is_adult]  # rule D
     record("D: no adult titles", df)
 
+    df = df[df["status"] == FINISHED_STATUS]  # rule H
+    record("H: finished airing", df)
+
     # Rule B: year and season from the start date; fall back to the `year` column.
     start = pd.to_datetime(df["aired_from"], errors="coerce", utc=True)
+    season = start.dt.month.map(MONTH_TO_SEASON).mask(is_year_only(df["aired_string"]))
     df = df.assign(
         year=start.dt.year.fillna(df["year"]),
-        season=start.dt.month.map(MONTH_TO_SEASON),
+        season=season,
     )
     df = df[df["year"].notna()]
     record("B: start year known", df)
@@ -155,8 +230,8 @@ def clean(raw: pd.DataFrame, min_votes: int) -> tuple[pd.DataFrame, list[dict]]:
     df = df.assign(duration_min=df["duration"].map(parse_duration_minutes))  # rule G
 
     # Rule E: keep identifiers, target and pre-airing features only, in a fixed order.
-    columns = [*ID_COLUMNS, TARGET, "year", "season", "duration_min", *FEATURE_COLUMNS]
-    clean_df = df[columns].astype({"year": "int64"}).sort_values(["year", "mal_id"])
+    df = df.assign(genres=df["genres"].map(lambda text: remove_labels(text, POST_AIRING_GENRES)))
+    clean_df = df[OUTPUT_COLUMNS].astype({"year": "int64"}).sort_values(["year", "mal_id"])
     return clean_df.reset_index(drop=True), funnel
 
 
@@ -172,6 +247,7 @@ def main(
     raw = load_raw(input_path)
 
     clean_df, funnel = clean(raw, min_votes)
+    check_clean(clean_df)
     for step in funnel:
         logger.info(f"{step['step']:<32} {step['rows']:>7,} rows  (-{step['removed']:,})")
 
