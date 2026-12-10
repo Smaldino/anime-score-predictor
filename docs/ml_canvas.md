@@ -2,7 +2,7 @@
 
 > Template: OwnML Machine Learning Canvas v1.2 (Louis Dorard, CC BY-SA 4.0).
 > Filled from the centre outwards: Value Proposition first, then Predict, then Learn, then Monitoring.
-> Status: **draft v0.2** (Milestone 1). The canvas is revised at every milestone; changes are listed at the bottom.
+> Status: **draft v0.3** (Milestone 1). The canvas is revised at every milestone; changes are listed at the bottom.
 
 ---
 
@@ -44,7 +44,7 @@ The percentages (20%, 30%) and the minimum (5) are business parameters; the pred
 - **Main metric:** MAE (mean absolute error, in score points). Secondary: RMSE, and Spearman rank correlation (decisions use the *ranking*).
 - **Cost of errors:** under-predicting a future hit (we skip it) is worse than over-predicting an average show (we review it and drop it): a missed hit cannot be recovered after the season starts. We therefore also report **top-tier recall**: of the season's real top 20% (at least 5 shows), how many are in our shortlist.
 - **Known limit:** recent test anime passed the 500-vote rule only if already popular, so results are slightly optimistic for little-known new shows.
-- **Deployment criteria:** the model must beat the baseline "always predict the training mean" by at least 15% MAE on the test years, and must not be worse than the baseline on any major `type` (TV, Movie, ONA, OVA).
+- **Deployment criteria:** the model must beat the baseline "always predict the training mean" by at least 15% MAE on the test years, must also beat the stronger baseline "mean score of 2018–2020 anime of the same type", and must not be worse than the baseline on any of four groups checked separately: TV, Movie, ONA, and OVA & specials (OVA, Special, TV Special).
 
 ## 5 · Making Predictions
 
@@ -61,33 +61,33 @@ The percentages (20%, 30%) and the minimum (5) are business parameters; the pred
 
 ## 7 · Data Collection
 
-- **Initial set:** the July 2025 snapshot, cleaned by `anime_score/dataset.py` (rules A–E, G): scored titles with ≥ 500 votes, real shows only, no adult titles, year known.
-- **Holdout (time split, 10,682 cleaned anime):** train ≤ 2020 (8,960) · validation 2021–2022 (792) · test 2023–2025 (930). The test years are never used for training or tuning.
+- **Initial set:** the July 2025 snapshot, cleaned by `anime_score/dataset.py` (rules A–E, G, H): scored titles with ≥ 500 votes, real shows only, no adult titles, finished airing (the score of a show still on air can change), year known.
+- **Holdout (time split, 10,575 cleaned anime):** train ≤ 2020 (8,940) · validation 2021–2022 (784) · test 2023–2025 (851). The test years are never used for training or tuning.
 - **Updates:** each new season is collected through Jikan; its scores become usable labels only after the show has aired and collected enough votes, so labels arrive with a delay of one season or more.
 - **Labelling cost:** none; labels are the public community scores.
 
 ## 8 · Features
 
-Only information that exists **at announcement time** (no post-airing numbers such as members, popularity, rank, favourites or vote counts):
+Only information that exists **at announcement time** (no post-airing information such as members, popularity, rank, favourites, vote counts or the "Award Winning" genre):
 
 - one category each: `type`, `source`, `rating`, `season`, `demographics`
 - numbers: `year`, `episodes`, `duration_min`
 - lists: `genres`, `themes`, `studios`, `producers` (the most frequent ones + "Other"; number fixed in the features step)
 
-Gaps are kept as information ("Unknown", or the typical value for the type plus a "was missing" flag), with the typical values learned from the training years only.
+Gaps are kept as information: a missing category becomes "Unknown"; a missing number gets the typical value for the type, learned from the training years only. There is no "was missing" flag for episodes, because no cleaned anime lacks them; new announcements may.
 
 ## 9 · Building Models
 
 - **One global model** for all shows.
 - **Candidates:** mean baseline → linear regression → random forest → gradient boosting, compared in MLflow.
-- **Retraining:** once per season, after the previous season's scores have stabilised, or earlier if drift is detected (block 10).
+- **Retraining:** every 3 months, before each season, or earlier if drift is detected (block 10). The newest usable data is one season behind. The new model replaces the current one only if its MAE is not higher on the newest finished season, kept out of both trainings.
 - **Time budget:** minutes on a laptop CPU; every run reproducible through the DVC pipeline.
 
 ---
 
 ## 10 · Monitoring
 
-- **Value metric (delayed):** one season after each batch, compare predicted vs actual scores of that season: MAE and top-tier recall (real top shows caught by the shortlist). Alert if MAE is more than 20% worse than at deployment.
+- **Value metric (delayed):** one season after each batch, compare predicted vs actual scores of that season: MAE and top-tier recall (real top shows caught by the shortlist). If MAE is more than 20% worse than at deployment: investigate after one season, review features and model type after two in a row.
 - **Proxies (immediate, no labels needed):**
   - input drift: distribution of `type`, `source`, genres and studios in new requests vs the training data (Alibi Detect);
   - share of "Unknown" values and of studios never seen in training;
@@ -108,3 +108,4 @@ Gaps are kept as information ("Unknown", or the typical value for the type plus 
 
 - v0.1 (2026-12-08): first draft, Milestone 1.
 - v0.2 (2026-12-09): Decisions become rank-based (top 20% / bottom 30%) with a minimum shortlist of 5 and tie rules; Impact Simulation and Monitoring use top-tier recall; studio/producer count left to the features step.
+- v0.3 (2026-12-10): cleaning drops shows still airing and the "Award Winning" genre, new split counts; deployment rule checks four groups; episode flag removed; second baseline; retraining every season with a replacement rule.
