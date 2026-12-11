@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = "==3.12.*"
 resolution-markers = [
     "sys_platform == 'win32'",
@@ -105,6 +105,7 @@ dependencies = [
     { name = "pip" },
     { name = "pytest" },
     { name = "python-dotenv" },
+    { name = "pyyaml" },
     { name = "ruff" },
     { name = "scikit-learn" },
     { name = "tqdm" },
@@ -128,6 +129,7 @@ requires-dist = [
     { name = "pip" },
     { name = "pytest" },
     { name = "python-dotenv" },
+    { name = "pyyaml", specifier = ">=6.0.4" },
     { name = "ruff" },
     { name = "scikit-learn" },
     { name = "tqdm" },

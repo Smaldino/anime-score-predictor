@@ -1,0 +1,13 @@
+{
+  "anime": 784,
+  "mae": 0.5489,
+  "rmse": 0.704,
+  "baseline_train_mean_mae": 0.7264,
+  "baseline_recent_type_mae": 0.6741,
+  "improvement_vs_train_mean": 0.2444,
+  "pr1_pass": true,
+  "pr2_pass": true,
+  "top_tier_recall": 0.4688,
+  "top_tier_precision": 0.4724,
+  "seasons_counted": 8
+}

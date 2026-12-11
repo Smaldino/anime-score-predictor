@@ -1,0 +1,37 @@
+{
+  "model": "ridge",
+  "settings": {
+    "ridge_alpha": 1.0,
+    "min_count": 10
+  },
+  "input_columns": [
+    "year",
+    "episodes",
+    "duration_min",
+    "type",
+    "source",
+    "rating",
+    "season",
+    "genres",
+    "themes",
+    "studios",
+    "producers",
+    "demographics"
+  ],
+  "feature_columns": 528,
+  "training_data": {
+    "file": "train.csv",
+    "md5": "fcd817b8586561172fb3d8e00bbd7e3e",
+    "anime": 8940,
+    "years": [
+      1917,
+      2020
+    ]
+  },
+  "versions": {
+    "python": "3.12.14",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.2"
+  },
+  "trained_at": "2026-12-11T16:58:44+00:00"
+}

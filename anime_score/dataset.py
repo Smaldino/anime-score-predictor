@@ -52,7 +52,7 @@ app = typer.Typer(add_completion=False)
 
 # --------------------------------------------------------------------------------------
 # Rule settings. Kept as named constants so tests (Milestone 3) and the Dataset Card can
-# refer to them; `min_votes` moves to params.yaml when DVC is added (Milestone 2).
+# refer to them; `min_votes` is set in params.yaml and passed by the DVC pipeline.
 # --------------------------------------------------------------------------------------
 TARGET = "score"
 VOTES = "scored_by"
@@ -254,7 +254,7 @@ def main(
     output_path.parent.mkdir(parents=True, exist_ok=True)
     clean_df.to_csv(output_path, index=False)
 
-    # Small machine-readable summary: becomes a DVC metrics file in Milestone 2.
+    # Small machine-readable summary, kept in Git as an output of the `prepare` stage.
     per_year = clean_df["year"].value_counts().sort_index()
     report = {
         "min_votes": min_votes,
