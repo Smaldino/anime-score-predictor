@@ -1,0 +1,134 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m anime_score.dataset --min-votes 500
+    deps:
+    - path: anime_score/dataset.py
+      hash: md5
+      md5: b0acf88ebb866a5a870b6d3b0ff76da3
+      size: 11105
+    - path: data/raw/anime.csv
+      hash: md5
+      md5: bcb55350d78466ec79f736232a57d41b
+      size: 33331369
+    params:
+      params.yaml:
+        prepare:
+          min_votes: 500
+    outs:
+    - path: data/interim/anime_clean.csv
+      hash: md5
+      md5: c691be37a62bde068b5e3e8cab35aedc
+      size: 1859095
+    - path: reports/prepare_report.json
+      hash: md5
+      md5: 7d7e88bef5a01af76c4f15b53b06ca0e
+      size: 2891
+  split:
+    cmd: python -m anime_score.split --last-train-year 2020 --last-val-year 2022
+    deps:
+    - path: anime_score/split.py
+      hash: md5
+      md5: 31923ea20bccf3b124d7dc0b26e8bac1
+      size: 3068
+    - path: data/interim/anime_clean.csv
+      hash: md5
+      md5: c691be37a62bde068b5e3e8cab35aedc
+      size: 1859095
+    params:
+      params.yaml:
+        split:
+          last_train_year: 2020
+          last_val_year: 2022
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: fc2b8045b246b5554be5ec05863ce59e
+      size: 182746
+    - path: data/processed/train.csv
+      hash: md5
+      md5: fcd817b8586561172fb3d8e00bbd7e3e
+      size: 1524895
+    - path: data/processed/validation.csv
+      hash: md5
+      md5: 8d97d5c595a682db775fa7b7e93fc2cd
+      size: 151690
+  train:
+    cmd: python -m anime_score.modeling.train --model ridge --ridge-alpha 1.0 
+      --min-count 10
+    deps:
+    - path: anime_score/features.py
+      hash: md5
+      md5: 7ebbb929fd6886dcfdbe576a2c2da97e
+      size: 8406
+    - path: anime_score/modeling/train.py
+      hash: md5
+      md5: 53b7fbd83673564d86fcb849c0d9de72
+      size: 4429
+    - path: data/processed/train.csv
+      hash: md5
+      md5: fcd817b8586561172fb3d8e00bbd7e3e
+      size: 1524895
+    params:
+      params.yaml:
+        features:
+          min_count: 10
+        train:
+          model: ridge
+          ridge_alpha: 1.0
+    outs:
+    - path: models/model.joblib
+      hash: md5
+      md5: 9287d1354a048f03fbeea6265c2567c0
+      size: 22005
+    - path: models/model_info.json
+      hash: md5
+      md5: ab8678e6981bf8f5ffdc3e60adffff5d
+      size: 659
+  evaluate:
+    cmd: python -m anime_score.modeling.evaluate --recent-from-year 2018 
+      --min-season-size 30 --min-improvement 0.15
+    deps:
+    - path: anime_score/evaluation.py
+      hash: md5
+      md5: d34141cfd5b84bdcce15636bb98c2009
+      size: 7674
+    - path: anime_score/features.py
+      hash: md5
+      md5: 7ebbb929fd6886dcfdbe576a2c2da97e
+      size: 8406
+    - path: anime_score/modeling/evaluate.py
+      hash: md5
+      md5: b79a6ad8204b1ffc33c22aab37d377f2
+      size: 3964
+    - path: data/processed/train.csv
+      hash: md5
+      md5: fcd817b8586561172fb3d8e00bbd7e3e
+      size: 1524895
+    - path: data/processed/validation.csv
+      hash: md5
+      md5: 8d97d5c595a682db775fa7b7e93fc2cd
+      size: 151690
+    - path: models/model.joblib
+      hash: md5
+      md5: 9287d1354a048f03fbeea6265c2567c0
+      size: 22005
+    params:
+      params.yaml:
+        evaluate:
+          recent_from_year: 2018
+          min_season_size: 30
+          min_improvement: 0.15
+    outs:
+    - path: reports/metrics.json
+      hash: md5
+      md5: d0cceba17918638a5df083c29a566f93
+      size: 303
+    - path: reports/validation_groups.json
+      hash: md5
+      md5: 886b61f0ea1a0d2879aeb40c99d0bda1
+      size: 431
+    - path: reports/validation_seasons.json
+      hash: md5
+      md5: 99a96229ce41172880aa2c346eea41af
+      size: 983

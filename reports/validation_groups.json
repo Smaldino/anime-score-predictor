@@ -1,0 +1,26 @@
+{
+  "Movie": {
+    "anime": 103,
+    "mae": 0.4678,
+    "baseline_mae": 0.8574,
+    "pass": true
+  },
+  "ONA": {
+    "anime": 217,
+    "mae": 0.5232,
+    "baseline_mae": 0.6455,
+    "pass": true
+  },
+  "OVA & specials": {
+    "anime": 102,
+    "mae": 0.5412,
+    "baseline_mae": 0.6424,
+    "pass": true
+  },
+  "TV": {
+    "anime": 362,
+    "mae": 0.5895,
+    "baseline_mae": 0.7613,
+    "pass": true
+  }
+}

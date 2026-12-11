@@ -1,0 +1,77 @@
+# The pipeline: `uv run dvc repro` runs the stages whose inputs, settings or command
+# changed since the last run (recorded in dvc.lock). `uv run dvc dag` draws it.
+# The test years are NOT used here: see anime_score/modeling/final_test.py.
+
+stages:
+  prepare:
+    desc: Clean the raw snapshot (rules A-H) and check the result (DR-10)
+    cmd: python -m anime_score.dataset --min-votes ${prepare.min_votes}
+    deps:
+      - anime_score/dataset.py
+      - data/raw/anime.csv
+    params:
+      - prepare
+    outs:
+      - data/interim/anime_clean.csv
+      - reports/prepare_report.json:
+          cache: false          # small, kept in Git
+
+  split:
+    desc: Split by start year into train, validation and test
+    cmd: >-
+      python -m anime_score.split
+      --last-train-year ${split.last_train_year}
+      --last-val-year ${split.last_val_year}
+    deps:
+      - anime_score/split.py
+      - data/interim/anime_clean.csv
+    params:
+      - split
+    outs:
+      - data/processed/train.csv
+      - data/processed/validation.csv
+      - data/processed/test.csv
+
+  train:
+    desc: Fit features + model on the training years, save them as one file
+    cmd: >-
+      python -m anime_score.modeling.train
+      --model ${train.model}
+      --ridge-alpha ${train.ridge_alpha}
+      --min-count ${features.min_count}
+    deps:
+      - anime_score/features.py
+      - anime_score/modeling/train.py
+      - data/processed/train.csv
+    params:
+      - features
+      - train
+    outs:
+      - models/model.joblib
+      - models/model_info.json:
+          cache: false
+
+  evaluate:
+    desc: Measure the model on the validation years against the baselines
+    cmd: >-
+      python -m anime_score.modeling.evaluate
+      --recent-from-year ${evaluate.recent_from_year}
+      --min-season-size ${evaluate.min_season_size}
+      --min-improvement ${evaluate.min_improvement}
+    deps:
+      - anime_score/evaluation.py
+      - anime_score/modeling/evaluate.py
+      - anime_score/features.py
+      - models/model.joblib
+      - data/processed/train.csv
+      - data/processed/validation.csv
+    params:
+      - evaluate
+    metrics:
+      - reports/metrics.json:
+          cache: false
+    outs:
+      - reports/validation_groups.json:
+          cache: false
+      - reports/validation_seasons.json:
+          cache: false

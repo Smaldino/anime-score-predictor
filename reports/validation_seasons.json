@@ -1,0 +1,50 @@
+[
+  {
+    "season": "2021 fall",
+    "anime": 102,
+    "recall": 0.3333333333333333,
+    "precision": 0.3333333333333333
+  },
+  {
+    "season": "2021 spring",
+    "anime": 99,
+    "recall": 0.5,
+    "precision": 0.5
+  },
+  {
+    "season": "2021 summer",
+    "anime": 103,
+    "recall": 0.42857142857142855,
+    "precision": 0.42857142857142855
+  },
+  {
+    "season": "2021 winter",
+    "anime": 109,
+    "recall": 0.45454545454545453,
+    "precision": 0.45454545454545453
+  },
+  {
+    "season": "2022 fall",
+    "anime": 93,
+    "recall": 0.55,
+    "precision": 0.5789473684210527
+  },
+  {
+    "season": "2022 spring",
+    "anime": 87,
+    "recall": 0.5555555555555556,
+    "precision": 0.5555555555555556
+  },
+  {
+    "season": "2022 summer",
+    "anime": 102,
+    "recall": 0.42857142857142855,
+    "precision": 0.42857142857142855
+  },
+  {
+    "season": "2022 winter",
+    "anime": 89,
+    "recall": 0.5,
+    "precision": 0.5
+  }
+]
