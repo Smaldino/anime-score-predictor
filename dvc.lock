@@ -5,8 +5,8 @@ stages:
     deps:
     - path: anime_score/dataset.py
       hash: md5
-      md5: b0acf88ebb866a5a870b6d3b0ff76da3
-      size: 11105
+      md5: 5df2ae6bc90297a277811f7bcf128755
+      size: 11378
     - path: data/raw/anime.csv
       hash: md5
       md5: bcb55350d78466ec79f736232a57d41b
@@ -29,8 +29,8 @@ stages:
     deps:
     - path: anime_score/split.py
       hash: md5
-      md5: 31923ea20bccf3b124d7dc0b26e8bac1
-      size: 3068
+      md5: 8dbe4ad899099c759eb69b8d52694c31
+      size: 3145
     - path: data/interim/anime_clean.csv
       hash: md5
       md5: c691be37a62bde068b5e3e8cab35aedc
@@ -59,12 +59,12 @@ stages:
     deps:
     - path: anime_score/features.py
       hash: md5
-      md5: 7ebbb929fd6886dcfdbe576a2c2da97e
-      size: 8406
+      md5: e311c88259f053464ebf99ccb64b5609
+      size: 8598
     - path: anime_score/modeling/train.py
       hash: md5
-      md5: 53b7fbd83673564d86fcb849c0d9de72
-      size: 4429
+      md5: 079034b959d505c748d5df906930b477
+      size: 4552
     - path: data/processed/train.csv
       hash: md5
       md5: fcd817b8586561172fb3d8e00bbd7e3e
@@ -79,11 +79,11 @@ stages:
     outs:
     - path: models/model.joblib
       hash: md5
-      md5: 9287d1354a048f03fbeea6265c2567c0
-      size: 22005
+      md5: 227c2d01252130f2c0233acca94901d0
+      size: 21829
     - path: models/model_info.json
       hash: md5
-      md5: ab8678e6981bf8f5ffdc3e60adffff5d
+      md5: e92b9179428b1782f54c115925b1d1e3
       size: 659
   evaluate:
     cmd: python -m anime_score.modeling.evaluate --recent-from-year 2018 
@@ -91,16 +91,20 @@ stages:
     deps:
     - path: anime_score/evaluation.py
       hash: md5
-      md5: d34141cfd5b84bdcce15636bb98c2009
-      size: 7674
+      md5: 3f6c9dd7d6d797e08b574263f7cc258a
+      size: 7866
     - path: anime_score/features.py
       hash: md5
-      md5: 7ebbb929fd6886dcfdbe576a2c2da97e
-      size: 8406
+      md5: e311c88259f053464ebf99ccb64b5609
+      size: 8598
     - path: anime_score/modeling/evaluate.py
       hash: md5
-      md5: b79a6ad8204b1ffc33c22aab37d377f2
-      size: 3964
+      md5: 511b84b754262360f19c4d9004e9c77b
+      size: 4905
+    - path: anime_score/tracking.py
+      hash: md5
+      md5: 3875303640c97b06c87964a06c274a5c
+      size: 6714
     - path: data/processed/train.csv
       hash: md5
       md5: fcd817b8586561172fb3d8e00bbd7e3e
@@ -111,8 +115,8 @@ stages:
       size: 151690
     - path: models/model.joblib
       hash: md5
-      md5: 9287d1354a048f03fbeea6265c2567c0
-      size: 22005
+      md5: 227c2d01252130f2c0233acca94901d0
+      size: 21829
     params:
       params.yaml:
         evaluate:

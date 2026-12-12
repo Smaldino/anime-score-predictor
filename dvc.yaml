@@ -61,6 +61,7 @@ stages:
     deps:
       - anime_score/evaluation.py
       - anime_score/modeling/evaluate.py
+      - anime_score/tracking.py
       - anime_score/features.py
       - models/model.joblib
       - data/processed/train.csv
