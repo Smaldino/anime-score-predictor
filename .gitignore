@@ -149,6 +149,11 @@ celerybeat.pid
 
 # Environments
 .env
+
+# MLflow logbook kept locally (decision 24): never committed
+mlflow.db
+mlruns/
+mlartifacts/
 .venv
 env/
 venv/

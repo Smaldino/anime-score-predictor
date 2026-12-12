@@ -10,6 +10,9 @@ Writes:
     reports/validation_groups.json   MAE per group of types (PR-2)
     reports/validation_seasons.json  top-tier recall season by season (PR-3)
 
+It then records the run in the MLflow logbook (anime_score/tracking.py): settings,
+metrics, model and where they came from, so every experiment can be compared later.
+
 Usage:
     python -m anime_score.modeling.evaluate --recent-from-year 2018 \
         --min-season-size 30 --min-improvement 0.15
@@ -24,10 +27,12 @@ import joblib
 from loguru import logger
 import pandas as pd
 import typer
+import yaml
 
-from anime_score.config import MODELS_DIR, PROCESSED_DATA_DIR, REPORTS_DIR
+from anime_score.config import MODELS_DIR, PROCESSED_DATA_DIR, PROJ_ROOT, REPORTS_DIR
 from anime_score.evaluation import evaluate_predictions
-from anime_score.features import select_features
+from anime_score.features import NUMERIC_COLUMNS, select_features
+from anime_score.tracking import log_run
 
 app = typer.Typer(add_completion=False)
 
@@ -74,6 +79,8 @@ def log_summary(name: str, result: dict[str, object]) -> None:
 @app.command()
 def main(
     model_path: Path = MODELS_DIR / "model.joblib",
+    info_path: Path = MODELS_DIR / "model_info.json",
+    params_path: Path = PROJ_ROOT / "params.yaml",
     train_path: Path = PROCESSED_DATA_DIR / "train.csv",
     validation_path: Path = PROCESSED_DATA_DIR / "validation.csv",
     metrics_path: Path = REPORTS_DIR / "metrics.json",
@@ -102,6 +109,20 @@ def main(
     groups_path.write_text(json.dumps(groups, indent=2), encoding="utf-8")
     seasons_path.write_text(json.dumps(seasons, indent=2), encoding="utf-8")
     logger.success(f"Wrote {metrics_path}, {groups_path} and {seasons_path}")
+
+    log_run(
+        model_path=model_path,
+        info_path=info_path,
+        params=yaml.safe_load(params_path.read_text(encoding="utf-8")),
+        result=result,
+        groups=groups,
+        report_paths=[metrics_path, groups_path, seasons_path],
+        # A few real rows: MLflow stores them to describe the model's expected input.
+        # Numbers as decimals: a new announcement may have no episode count (a gap).
+        input_example=select_features(load_csv(validation_path).head(5)).astype(
+            {column: "float64" for column in NUMERIC_COLUMNS}
+        ),
+    )
 
 
 if __name__ == "__main__":
