@@ -1,10 +1,14 @@
 {
-  "model": "ridge",
+  "model": "hist_gradient_boosting",
   "settings": {
     "min_count": 10,
     "random_state": 42,
-    "ridge": {
-      "alpha": 1.0
+    "hist_gradient_boosting": {
+      "learning_rate": 0.05,
+      "max_iter": 300,
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 20,
+      "l2_regularization": 0.0
     }
   },
   "input_columns": [
@@ -36,5 +40,5 @@
     "scikit-learn": "1.9.1",
     "pandas": "3.1.2"
   },
-  "trained_at": "2026-12-13T11:07:10+00:00"
+  "trained_at": "2026-12-13T16:49:10+00:00"
 }

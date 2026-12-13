@@ -13,18 +13,18 @@ features:
   min_count: 10           # decision 23: training anime needed to keep a label by name
 
 train:
-  model: ridge            # ridge | linear | random_forest | hist_gradient_boosting
+  model: hist_gradient_boosting # ridge | linear | random_forest | hist_gradient_boosting
   random_state: 42        # fixed seed: same data + settings, same model (2A.15)
   ridge:
-    alpha: 1.0            # penalty strength: higher = simpler model
+    alpha: 1.0             # penalty strength: higher = simpler model
   random_forest:
     n_estimators: 300     # number of trees
     max_features: 0.3     # share of feature columns each split may look at
-    min_samples_leaf: 5   # smallest group of anime a tree may end in
-    max_depth: null       # null: no limit, trees stop at min_samples_leaf
+    min_samples_leaf: 5  # smallest group of anime a tree may end in
+    max_depth:            # null: no limit, trees stop at min_samples_leaf
   hist_gradient_boosting:
     learning_rate: 0.05   # how much each new tree corrects the previous ones
-    max_iter: 500         # number of trees
+    max_iter: 300         # number of trees
     max_leaf_nodes: 31    # size of each tree
     min_samples_leaf: 20
     l2_regularization: 0.0
