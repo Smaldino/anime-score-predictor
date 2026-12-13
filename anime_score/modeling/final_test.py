@@ -68,7 +68,8 @@ def main(
         "measured_at": datetime.now(UTC).isoformat(timespec="seconds"),
     }
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    # LF line endings on every OS: DVC fingerprints files byte by byte (see .gitattributes).
+    output_path.write_text(json.dumps(report, indent=2), encoding="utf-8", newline="\n")
     logger.success(f"Wrote {output_path}")
 
 

@@ -163,7 +163,8 @@ def main(
         },
         "trained_at": datetime.now(UTC).isoformat(timespec="seconds"),
     }
-    info_path.write_text(json.dumps(info, indent=2), encoding="utf-8")
+    # LF line endings on every OS: DVC fingerprints files byte by byte (see .gitattributes).
+    info_path.write_text(json.dumps(info, indent=2), encoding="utf-8", newline="\n")
     logger.success(f"Saved the model to {model_path}")
 
 
