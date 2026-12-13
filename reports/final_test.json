@@ -1,0 +1,106 @@
+{
+  "test": {
+    "anime": 851,
+    "mae": 0.5156,
+    "rmse": 0.637,
+    "baseline_train_mean_mae": 0.7026,
+    "baseline_recent_type_mae": 0.6439,
+    "improvement_vs_train_mean": 0.2661,
+    "pr1_pass": true,
+    "pr2_pass": true,
+    "groups": {
+      "Movie": {
+        "anime": 84,
+        "mae": 0.5126,
+        "baseline_mae": 0.8565,
+        "pass": true
+      },
+      "ONA": {
+        "anime": 179,
+        "mae": 0.5225,
+        "baseline_mae": 0.6856,
+        "pass": true
+      },
+      "OVA & specials": {
+        "anime": 72,
+        "mae": 0.5654,
+        "baseline_mae": 0.5926,
+        "pass": true
+      },
+      "TV": {
+        "anime": 516,
+        "mae": 0.5068,
+        "baseline_mae": 0.6988,
+        "pass": true
+      }
+    },
+    "top_tier_recall": 0.4855,
+    "top_tier_precision": 0.4949,
+    "seasons_counted": 10,
+    "seasons": [
+      {
+        "season": "2023 fall",
+        "anime": 100,
+        "recall": 0.55,
+        "precision": 0.55
+      },
+      {
+        "season": "2023 spring",
+        "anime": 84,
+        "recall": 0.35294117647058826,
+        "precision": 0.35294117647058826
+      },
+      {
+        "season": "2023 summer",
+        "anime": 100,
+        "recall": 0.45,
+        "precision": 0.45
+      },
+      {
+        "season": "2023 winter",
+        "anime": 103,
+        "recall": 0.4090909090909091,
+        "precision": 0.42857142857142855
+      },
+      {
+        "season": "2024 fall",
+        "anime": 77,
+        "recall": 0.5,
+        "precision": 0.5
+      },
+      {
+        "season": "2024 spring",
+        "anime": 94,
+        "recall": 0.5789473684210527,
+        "precision": 0.5789473684210527
+      },
+      {
+        "season": "2024 summer",
+        "anime": 87,
+        "recall": 0.5,
+        "precision": 0.5
+      },
+      {
+        "season": "2024 winter",
+        "anime": 77,
+        "recall": 0.5882352941176471,
+        "precision": 0.625
+      },
+      {
+        "season": "2025 spring",
+        "anime": 54,
+        "recall": 0.36363636363636365,
+        "precision": 0.36363636363636365
+      },
+      {
+        "season": "2025 winter",
+        "anime": 73,
+        "recall": 0.5625,
+        "precision": 0.6
+      }
+    ]
+  },
+  "model_md5": "0a2e5739877a0b190665a06a2dd3191f",
+  "test_data_md5": "215692f4485584c024b6c6bf52f4aa00",
+  "measured_at": "2026-12-13T17:12:08+00:00"
+}
