@@ -34,11 +34,7 @@ stages:
 
   train:
     desc: Fit features + model on the training years, save them as one file
-    cmd: >-
-      python -m anime_score.modeling.train
-      --model ${train.model}
-      --ridge-alpha ${train.ridge_alpha}
-      --min-count ${features.min_count}
+    cmd: python -m anime_score.modeling.train   # settings read from params.yaml
     deps:
       - anime_score/features.py
       - anime_score/modeling/train.py
