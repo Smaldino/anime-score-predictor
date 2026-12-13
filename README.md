@@ -11,7 +11,7 @@ Exam project for **Software Engineering for AI-enabled Systems**, MSc in Compute
 | Milestone | Status |
 | --- | --- |
 | [1 · Inception](#milestone-1--inception) | Done |
-| 2 · Reproducibility | Not started |
+| [2 · Reproducibility](#milestone-2--reproducibility) | Done |
 | 3 · Quality assurance | Not started |
 | 4 · API | Not started |
 | 5 · Deployment | Not started |
@@ -31,25 +31,34 @@ You need [Git](https://git-scm.com) and [uv](https://docs.astral.sh/uv/), which 
 
 2. Download [Anime Database (July 2025)](https://www.kaggle.com/datasets/sazzadsiddiquelikhon/myanimelist-anime-database-july-2025) from Kaggle and save the CSV as `data/raw/anime.csv`. The data is not stored in Git.
 
-3. Clean the data and check it:
+3. Rebuild the whole pipeline (clean → split → train → evaluate) and see the results:
 
    ```bash
-   uv run python -m anime_score.dataset
-   uv run python notebooks/check_data_requirements.py
+   uv run dvc repro
+   uv run dvc metrics show
    ```
 
-   The first command writes `data/interim/anime_clean.csv` (10,575 anime). The second checks that every group of shows has enough anime.
+   `dvc repro` runs every step in `dvc.yaml` with the settings in `params.yaml`, then reruns only what changed on later runs. The model is saved in `models/model.joblib`; the validation results in `reports/metrics.json`.
+
+4. Open the experiment logbook (MLflow) in the browser at http://127.0.0.1:5000:
+
+   ```bash
+   uv run mlflow ui --backend-store-uri sqlite:///mlflow.db --workers 1
+   ```
 
 ## Project structure
 
 ```text
-├── anime_score/      Source code (dataset.py cleans the data)
-├── data/             Raw and cleaned data, not in Git
+├── anime_score/      Source code: cleaning, split, features, training, evaluation, tracking
+├── data/             Raw and processed data, tracked by DVC (not in Git)
 ├── docs/             Project documentation
 ├── models/           Trained models
 ├── notebooks/        Exploration and one-off checks
 ├── reports/          Generated reports
 ├── tests/            Automated tests (Milestone 3)
+├── dvc.yaml          The pipeline: its stages, inputs and outputs
+├── dvc.lock          Fingerprints of the last run of every stage
+├── params.yaml       Every setting of the pipeline and the model
 ├── pyproject.toml    Project settings and dependencies
 └── uv.lock           Exact version of every library
 ```
@@ -74,6 +83,39 @@ You need [Git](https://git-scm.com) and [uv](https://docs.astral.sh/uv/), which 
 - **Low legal risk.** The system is minimal risk under the EU AI Act.
 
 **Known limits.** Recent anime enter the dataset only if they are already popular, so test results will be slightly optimistic for little-known shows. The data shows each anime as it was in July 2025, not as first announced.
+
+## Milestone 2 · Reproducibility
+
+**Goal.** Anyone can rebuild every result exactly, and every model can be traced back to the code, data and settings that produced it.
+
+| What was done | Where to look |
+| --- | --- |
+| Raw data versioned with DVC | [`data/raw/anime.csv.dvc`](data/raw/anime.csv.dvc), [PR #10](https://github.com/Smaldino/anime-score-predictor/pull/10) |
+| Pipeline: prepare → split → train → evaluate, every setting in one file | [`dvc.yaml`](dvc.yaml), [`params.yaml`](params.yaml), [`dvc.lock`](dvc.lock), [PR #11](https://github.com/Smaldino/anime-score-predictor/pull/11) |
+| Every evaluated model logged to MLflow: settings, metrics, model, Git commit, data fingerprint | [`anime_score/tracking.py`](anime_score/tracking.py), [PR #12](https://github.com/Smaldino/anime-score-predictor/pull/12) |
+| 12 experiments over 4 model types, compared by a rule fixed in advance | [`reports/experiments.csv`](reports/experiments.csv), [PR #13](https://github.com/Smaldino/anime-score-predictor/pull/13) |
+| Final test, run once, and model registered in the MLflow Model Registry (version 1, alias `champion`) | [`reports/final_test.json`](reports/final_test.json), [`anime_score/modeling/register.py`](anime_score/modeling/register.py), [PR #14](https://github.com/Smaldino/anime-score-predictor/pull/14) |
+| Same file fingerprints on Windows and Linux (LF line endings) | [`.gitattributes`](.gitattributes), [PR #14](https://github.com/Smaldino/anime-score-predictor/pull/14) |
+| Report: what was tried, the choice, the test result, the limits | [`docs/experiments.md`](docs/experiments.md), [PR #16](https://github.com/Smaldino/anime-score-predictor/pull/16) |
+
+**Results.** The chosen model is gradient boosting (300 trees, 31 leaves).
+
+| | Validation (2021–2022) | Test (2023–2025) |
+| --- | --- | --- |
+| Average error (MAE, score points) | 0.504 | 0.516 |
+| Better than always predicting the training average | 30.6% | 26.6% |
+| Share of each season's top 20% that the shortlist caught | 57% | 49% |
+
+Both requirements that decide deployment pass on the test years: at least 15% better than the average guess and better than the recent average for the same type (PR-1), and no group of shows worse than the average guess (PR-2).
+
+**Main choices**
+
+- **Features and model in one file.** The step that turns an anime's facts into numbers is saved together with the model, so the API cannot prepare them differently from training.
+- **The test years stay out of the pipeline.** Models are compared on 2021–2022; 2023–2025 is used once, by a separate command that refuses to run twice.
+- **The winner is chosen by a rule written before the experiments**: pass the requirements, then lowest error; a near-tie (within 0.01) goes to the simpler model.
+- **Fixed random seeds**, so the same data and settings always give the same model.
+
+**Remote storage: not online yet.** The course uses DagsHub to host the DVC data and the MLflow logbook, but DagsHub is not accepting new accounts (December 2026). Until a hosted alternative is agreed with the lecturer, the data cache and the logbook (`mlflow.db`) stay on the author's computer; the dataset can be downloaded from Kaggle (Quick start, step 2) and `dvc repro` rebuilds everything from it. Moving them online changes one setting, not the code; the link will be added here.
 
 ## License
 
