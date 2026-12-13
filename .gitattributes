@@ -1,0 +1,5 @@
+# Line endings: LF in every checkout, on every operating system.
+# DVC fingerprints files byte by byte, so a Windows (CRLF) and a Linux (LF) copy of the
+# same code would look like different code, and dvc.lock would seem out of date.
+# text=auto: Git detects binary files (PDF, images) and leaves them untouched.
+* text=auto eol=lf

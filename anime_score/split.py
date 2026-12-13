@@ -67,7 +67,8 @@ def main(
     output_dir.mkdir(parents=True, exist_ok=True)
     for name in SPLITS:
         part = parts[name]
-        part.to_csv(output_dir / f"{name}.csv", index=False)
+        # LF line endings on every OS: DVC fingerprints files byte by byte (see .gitattributes).
+        part.to_csv(output_dir / f"{name}.csv", index=False, lineterminator="\n")
         years = f"{int(part['year'].min())}-{int(part['year'].max())}"
         logger.info(f"{name:<10} {len(part):>6,} anime  ({years})")
     logger.success(f"Wrote the three splits to {output_dir}")

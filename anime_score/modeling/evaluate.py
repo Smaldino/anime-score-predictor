@@ -105,9 +105,10 @@ def main(
     groups = result.pop("groups")
 
     metrics_path.parent.mkdir(parents=True, exist_ok=True)
-    metrics_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
-    groups_path.write_text(json.dumps(groups, indent=2), encoding="utf-8")
-    seasons_path.write_text(json.dumps(seasons, indent=2), encoding="utf-8")
+    # LF line endings on every OS: DVC fingerprints files byte by byte (see .gitattributes).
+    metrics_path.write_text(json.dumps(result, indent=2), encoding="utf-8", newline="\n")
+    groups_path.write_text(json.dumps(groups, indent=2), encoding="utf-8", newline="\n")
+    seasons_path.write_text(json.dumps(seasons, indent=2), encoding="utf-8", newline="\n")
     logger.success(f"Wrote {metrics_path}, {groups_path} and {seasons_path}")
 
     log_run(
