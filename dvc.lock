@@ -1,0 +1,150 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m anime_score.dataset --min-votes 500
+    deps:
+    - path: anime_score/dataset.py
+      hash: md5
+      md5: 4aaad07d30f80db30e72ba574a98725c
+      size: 11326
+    - path: data/raw/anime.csv
+      hash: md5
+      md5: bcb55350d78466ec79f736232a57d41b
+      size: 33331369
+    params:
+      params.yaml:
+        prepare:
+          min_votes: 500
+    outs:
+    - path: data/interim/anime_clean.csv
+      hash: md5
+      md5: 87602c38b55da7ec51c21bb4f52ce9cc
+      size: 1848519
+    - path: reports/prepare_report.json
+      hash: md5
+      md5: 437088e3064d26adbccda6935847470a
+      size: 2728
+  split:
+    cmd: python -m anime_score.split --last-train-year 2020 --last-val-year 2022
+    deps:
+    - path: anime_score/split.py
+      hash: md5
+      md5: 4e70a48565550836c0e80dbe62484232
+      size: 3186
+    - path: data/interim/anime_clean.csv
+      hash: md5
+      md5: 87602c38b55da7ec51c21bb4f52ce9cc
+      size: 1848519
+    params:
+      params.yaml:
+        split:
+          last_train_year: 2020
+          last_val_year: 2022
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 215692f4485584c024b6c6bf52f4aa00
+      size: 181894
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 747b356c5de87a1c8f38ef078ce8b520
+      size: 1515954
+    - path: data/processed/validation.csv
+      hash: md5
+      md5: 28cdd312229f5a704802ef34f915e06a
+      size: 150905
+  train:
+    cmd: python -m anime_score.modeling.train
+    deps:
+    - path: anime_score/features.py
+      hash: md5
+      md5: 7ebbb929fd6886dcfdbe576a2c2da97e
+      size: 8406
+    - path: anime_score/modeling/train.py
+      hash: md5
+      md5: b09084318292d96157bc384e9d86daf7
+      size: 7141
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 747b356c5de87a1c8f38ef078ce8b520
+      size: 1515954
+    params:
+      params.yaml:
+        features:
+          min_count: 10
+        train:
+          model: hist_gradient_boosting
+          random_state: 42
+          ridge:
+            alpha: 1.0
+          random_forest:
+            n_estimators: 300
+            max_features: 0.3
+            min_samples_leaf: 5
+            max_depth:
+          hist_gradient_boosting:
+            learning_rate: 0.05
+            max_iter: 300
+            max_leaf_nodes: 31
+            min_samples_leaf: 20
+            l2_regularization: 0.0
+    outs:
+    - path: models/model.joblib
+      hash: md5
+      md5: 0a2e5739877a0b190665a06a2dd3191f
+      size: 1144770
+    - path: models/model_info.json
+      hash: md5
+      md5: e44442e06e866fd658f638c44907443d
+      size: 820
+  evaluate:
+    cmd: python -m anime_score.modeling.evaluate --recent-from-year 2018 
+      --min-season-size 30 --min-improvement 0.15
+    deps:
+    - path: anime_score/evaluation.py
+      hash: md5
+      md5: d34141cfd5b84bdcce15636bb98c2009
+      size: 7674
+    - path: anime_score/features.py
+      hash: md5
+      md5: 7ebbb929fd6886dcfdbe576a2c2da97e
+      size: 8406
+    - path: anime_score/modeling/evaluate.py
+      hash: md5
+      md5: f2961a07d216fcf4eef92d6601203f98
+      size: 5040
+    - path: anime_score/tracking.py
+      hash: md5
+      md5: 3875303640c97b06c87964a06c274a5c
+      size: 6714
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 747b356c5de87a1c8f38ef078ce8b520
+      size: 1515954
+    - path: data/processed/validation.csv
+      hash: md5
+      md5: 28cdd312229f5a704802ef34f915e06a
+      size: 150905
+    - path: models/model.joblib
+      hash: md5
+      md5: 0a2e5739877a0b190665a06a2dd3191f
+      size: 1144770
+    params:
+      params.yaml:
+        evaluate:
+          recent_from_year: 2018
+          min_season_size: 30
+          min_improvement: 0.15
+    outs:
+    - path: reports/metrics.json
+      hash: md5
+      md5: 10ea2b682b0f3f932186ca97d48d4e79
+      size: 290
+    - path: reports/validation_groups.json
+      hash: md5
+      md5: 01038a8cf7f9c304410905f1dd513ef2
+      size: 406
+    - path: reports/validation_seasons.json
+      hash: md5
+      md5: f0912bc100ee1fe7724898b9a824c9ac
+      size: 962

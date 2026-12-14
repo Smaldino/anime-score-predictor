@@ -1,0 +1,5 @@
+outs:
+- md5: bcb55350d78466ec79f736232a57d41b
+  size: 33331369
+  hash: md5
+  path: anime.csv

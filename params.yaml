@@ -1,0 +1,35 @@
+# Settings of the DVC pipeline (dvc.yaml). Change a value and run `uv run dvc repro`:
+# only the stages that use it run again. `uv run dvc params diff` shows what changed.
+# Try a value without editing this file: uv run dvc exp run -S train.model=random_forest
+
+prepare:
+  min_votes: 500          # rule A: votes needed to trust a score (DR-2)
+
+split:                    # decision 11, DR-7
+  last_train_year: 2020   # train: up to this start year
+  last_val_year: 2022     # validation: after train, up to this year; test: after it
+
+features:
+  min_count: 10           # decision 23: training anime needed to keep a label by name
+
+train:
+  model: hist_gradient_boosting # ridge | linear | random_forest | hist_gradient_boosting
+  random_state: 42        # fixed seed: same data + settings, same model (2A.15)
+  ridge:
+    alpha: 1.0             # penalty strength: higher = simpler model
+  random_forest:
+    n_estimators: 300     # number of trees
+    max_features: 0.3     # share of feature columns each split may look at
+    min_samples_leaf: 5  # smallest group of anime a tree may end in
+    max_depth:            # null: no limit, trees stop at min_samples_leaf
+  hist_gradient_boosting:
+    learning_rate: 0.05   # how much each new tree corrects the previous ones
+    max_iter: 300         # number of trees
+    max_leaf_nodes: 31    # size of each tree
+    min_samples_leaf: 20
+    l2_regularization: 0.0
+
+evaluate:                 # PR-1, PR-3 (also used by final_test)
+  recent_from_year: 2018  # stronger baseline: mean of anime of the same type from here on
+  min_season_size: 30     # seasons with fewer anime are left out of top-tier recall
+  min_improvement: 0.15   # PR-1: required MAE gain over "always the training mean"

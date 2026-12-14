@@ -26,6 +26,7 @@ dependencies = [
     "pip",
     "pytest",
     "python-dotenv",
+    "pyyaml>=6.0.4",
     "ruff",
     "scikit-learn",
     "tqdm",
@@ -45,4 +46,10 @@ extend-select = ["I"]  # Add import sorting
 [tool.ruff.lint.isort]
 known-first-party = ["anime_score"]
 force-sort-within-sections = true
+
+[dependency-groups]
+dev = [
+    "dvc>=3.67.1",
+    "mlflow>=3.18.1",
+]
 

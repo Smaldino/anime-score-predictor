@@ -52,7 +52,7 @@ app = typer.Typer(add_completion=False)
 
 # --------------------------------------------------------------------------------------
 # Rule settings. Kept as named constants so tests (Milestone 3) and the Dataset Card can
-# refer to them; `min_votes` moves to params.yaml when DVC is added (Milestone 2).
+# refer to them; `min_votes` is set in params.yaml and passed by the DVC pipeline.
 # --------------------------------------------------------------------------------------
 TARGET = "score"
 VOTES = "scored_by"
@@ -252,9 +252,10 @@ def main(
         logger.info(f"{step['step']:<32} {step['rows']:>7,} rows  (-{step['removed']:,})")
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    clean_df.to_csv(output_path, index=False)
+    # LF line endings on every OS: DVC fingerprints files byte by byte (see .gitattributes).
+    clean_df.to_csv(output_path, index=False, lineterminator="\n")
 
-    # Small machine-readable summary: becomes a DVC metrics file in Milestone 2.
+    # Small machine-readable summary, kept in Git as an output of the `prepare` stage.
     per_year = clean_df["year"].value_counts().sort_index()
     report = {
         "min_votes": min_votes,
@@ -264,7 +265,8 @@ def main(
         "missing_share": clean_df.isna().mean().round(4).to_dict(),
     }
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    # LF line endings on every OS: DVC fingerprints files byte by byte (see .gitattributes).
+    report_path.write_text(json.dumps(report, indent=2), encoding="utf-8", newline="\n")
 
     logger.success(f"Wrote {len(clean_df):,} rows to {output_path} (report: {report_path})")
 

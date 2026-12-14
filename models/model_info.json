@@ -1,0 +1,44 @@
+{
+  "model": "hist_gradient_boosting",
+  "settings": {
+    "min_count": 10,
+    "random_state": 42,
+    "hist_gradient_boosting": {
+      "learning_rate": 0.05,
+      "max_iter": 300,
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 20,
+      "l2_regularization": 0.0
+    }
+  },
+  "input_columns": [
+    "year",
+    "episodes",
+    "duration_min",
+    "type",
+    "source",
+    "rating",
+    "season",
+    "genres",
+    "themes",
+    "studios",
+    "producers",
+    "demographics"
+  ],
+  "feature_columns": 528,
+  "training_data": {
+    "file": "train.csv",
+    "md5": "747b356c5de87a1c8f38ef078ce8b520",
+    "anime": 8940,
+    "years": [
+      1917,
+      2020
+    ]
+  },
+  "versions": {
+    "python": "3.12.14",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.2"
+  },
+  "trained_at": "2026-12-13T17:09:59+00:00"
+}
