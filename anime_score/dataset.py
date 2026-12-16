@@ -66,7 +66,8 @@ SCORE_RANGE = (1.0, 10.0)  # valid values of the target on MyAnimeList
 
 # Identifier columns: kept for traceability (which anime is this row?), never features.
 ID_COLUMNS = ["mal_id", "title"]
-# Pre-airing columns copied from the raw file (rule E; only `genres` is edited). `licensors` is excluded on purpose.
+# Pre-airing columns copied from the raw file (rule E; only `genres` is edited).
+# `licensors` is excluded on purpose.
 FEATURE_COLUMNS = [
     "type",
     "source",
