@@ -1,0 +1,45 @@
+# Checks run automatically before every `git commit` (decision 28; theory 3A Lab Ruff).
+# Install the hook once per clone:  uv run pre-commit install
+# Run every check on every file:     uv run pre-commit run --all-files
+# A failing check stops the commit. Hooks that fix files (Ruff, line endings) change them:
+# look at the change, `git add` the files again and commit again.
+
+repos:
+  # Ready-made safety checks from the pre-commit project.
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      # Data and models belong to DVC, not Git: refuse any file over 1 MB
+      # (models/model.joblib, data CSVs). The ML Canvas PDF is about 0.1 MB.
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+      # Never commit a secret by mistake (.env content, tokens in code).
+      - id: detect-private-key
+      # dvc.yaml, params.yaml, .pre-commit-config.yaml and pyproject.toml must stay valid.
+      - id: check-yaml
+      - id: check-toml
+      # A leftover "<<<<<<<" from a merge conflict.
+      - id: check-merge-conflict
+      # Every text file ends with exactly one newline; no spaces at line ends.
+      # Files written by the pipeline (dvc.lock, reports/, models/) are left exactly as
+      # the code writes them: DVC fingerprints them byte by byte, and final_test.json is
+      # tied to the registered model.
+      - id: end-of-file-fixer
+        exclude: ^(dvc\.lock|reports/.*|models/.*)$
+      - id: trailing-whitespace
+        exclude: ^(dvc\.lock|reports/.*|models/.*)$
+
+  # Ruff, run through uv so the hook uses exactly the version frozen in uv.lock
+  # (the same one you get with `uv run ruff`), with the settings of pyproject.toml.
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check (fix what can be fixed)
+        entry: uv run --frozen ruff check --fix --force-exclude
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --frozen ruff format --force-exclude
+        language: system
+        types_or: [python, pyi]

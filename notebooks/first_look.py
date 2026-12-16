@@ -17,21 +17,42 @@ Usage (from WSL, no install needed thanks to uv):
 from __future__ import annotations
 
 import argparse
-import io
-import sys
 from contextlib import redirect_stdout
+import io
 from pathlib import Path
+import sys
 
 import pandas as pd
 
 # Target column and the columns we plan to use as features (known before airing).
 TARGET = "score"
 PRE_AIRING_FEATURES = [
-    "type", "source", "episodes", "duration", "rating", "season", "year",
-    "studios", "producers", "licensors", "genres", "themes", "demographics", "aired_from",
+    "type",
+    "source",
+    "episodes",
+    "duration",
+    "rating",
+    "season",
+    "year",
+    "studios",
+    "producers",
+    "licensors",
+    "genres",
+    "themes",
+    "demographics",
+    "aired_from",
 ]
 # Post-airing columns: they leak the target, so they are only inspected, never used as features.
-LEAKAGE_COLUMNS = ["scored_by", "rank", "popularity", "members", "favorites", "status", "airing", "aired_to"]
+LEAKAGE_COLUMNS = [
+    "scored_by",
+    "rank",
+    "popularity",
+    "members",
+    "favorites",
+    "status",
+    "airing",
+    "aired_to",
+]
 # Vote thresholds to compare when choosing the label-quality filter.
 VOTE_THRESHOLDS = [0, 100, 500, 1_000, 5_000]
 
@@ -46,10 +67,14 @@ def load(path: Path) -> pd.DataFrame:
     if not path.is_file():
         sys.exit(f"ERROR: file not found: {path}")
     df = pd.read_csv(path, low_memory=False)
-    missing = [c for c in [TARGET, "year", "scored_by", *PRE_AIRING_FEATURES] if c not in df.columns]
+    missing = [
+        c for c in [TARGET, "year", "scored_by", *PRE_AIRING_FEATURES] if c not in df.columns
+    ]
     if missing:
         # Column names differ between MAL exports: report them instead of guessing.
-        sys.exit(f"ERROR: expected columns not found: {missing}\nColumns present: {list(df.columns)}")
+        sys.exit(
+            f"ERROR: expected columns not found: {missing}\nColumns present: {list(df.columns)}"
+        )
     return df
 
 
@@ -75,7 +100,9 @@ def report(df: pd.DataFrame) -> None:
     print(scored[TARGET].describe().round(3).to_string())
 
     section("3. Vote counts (scored_by) among scored titles -> minimum-vote threshold")
-    print(scored["scored_by"].describe(percentiles=[0.1, 0.25, 0.5, 0.75, 0.9]).round(0).to_string())
+    print(
+        scored["scored_by"].describe(percentiles=[0.1, 0.25, 0.5, 0.75, 0.9]).round(0).to_string()
+    )
     print("\nTitles kept at each threshold:")
     for t in VOTE_THRESHOLDS:
         print(f"  scored_by >= {t:>5}: {int((scored['scored_by'] >= t).sum()):>6,}")
@@ -87,7 +114,11 @@ def report(df: pd.DataFrame) -> None:
     recent = counts[counts.index >= 2000]
     print(recent.to_string())
     print(f"\nBefore 2000: {int(counts[counts.index < 2000].sum()):,} titles")
-    for label, lo, hi in [("train <= 2021", None, 2021), ("val 2022-2023", 2022, 2023), ("test 2024-2025", 2024, 2025)]:
+    for label, lo, hi in [
+        ("train <= 2021", None, 2021),
+        ("val 2022-2023", 2022, 2023),
+        ("test 2024-2025", 2024, 2025),
+    ]:
         mask = pd.Series(True, index=counts.index)
         if lo is not None:
             mask &= counts.index >= lo
@@ -113,7 +144,9 @@ def report(df: pd.DataFrame) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("csv", type=Path, help="path to the MyAnimeList CSV")
     parser.add_argument("--out", type=Path, help="optional file to save the report to")
     args = parser.parse_args()

@@ -24,10 +24,8 @@ dependencies = [
     "numpy",
     "pandas",
     "pip",
-    "pytest",
     "python-dotenv",
     "pyyaml>=6.0.4",
-    "ruff",
     "scikit-learn",
     "tqdm",
     "typer",
@@ -38,10 +36,17 @@ requires-python = "~=3.12.0"
 [tool.ruff]
 line-length = 99
 src = ["anime_score"]
-include = ["pyproject.toml", "anime_score/**/*.py"]
+# Code checked by Ruff: the package, the exploration scripts and the tests (decision 27).
+include = ["pyproject.toml", "anime_score/**/*.py", "notebooks/**/*.py", "tests/**/*.py"]
 
 [tool.ruff.lint]
-extend-select = ["I"]  # Add import sorting
+# Rule families (decision 27; theory 3A Lab Ruff):
+#   E, W  pycodestyle: style errors and warnings (E501 = line longer than line-length)
+#   F     Pyflakes: real mistakes (unused imports, undefined names)
+#   I     isort: imports sorted
+#   B     flake8-bugbear: legal code that is probably a bug
+#   UP    pyupgrade: old syntax that has a modern replacement
+select = ["E", "W", "F", "I", "B", "UP"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["anime_score"]
@@ -51,5 +56,7 @@ force-sort-within-sections = true
 dev = [
     "dvc>=3.67.1",
     "mlflow>=3.18.1",
+    "pre-commit>=4.7.0",
+    "pytest",
+    "ruff",
 ]
-
