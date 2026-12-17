@@ -1,0 +1,180 @@
+{
+  "suite": "anime_clean",
+  "success": true,
+  "checks": 15,
+  "failed": 0,
+  "results": [
+    {
+      "table": "anime_clean",
+      "check": "expect_table_columns_to_match_ordered_list",
+      "column": null,
+      "rule": "DR-4",
+      "success": true,
+      "unexpected": null,
+      "examples": [],
+      "observed": [
+        "mal_id",
+        "title",
+        "score",
+        "year",
+        "season",
+        "duration_min",
+        "type",
+        "source",
+        "episodes",
+        "rating",
+        "studios",
+        "producers",
+        "genres",
+        "themes",
+        "demographics"
+      ]
+    },
+    {
+      "table": "anime_clean",
+      "check": "expect_table_row_count_to_be_between",
+      "column": null,
+      "rule": "DR-10",
+      "success": true,
+      "unexpected": null,
+      "examples": [],
+      "observed": 10575
+    },
+    {
+      "table": "anime_clean",
+      "check": "expect_column_values_to_not_be_null",
+      "column": "mal_id",
+      "rule": "DR-10",
+      "success": true,
+      "unexpected": 0,
+      "examples": [],
+      "observed": null
+    },
+    {
+      "table": "anime_clean",
+      "check": "expect_column_values_to_be_unique",
+      "column": "mal_id",
+      "rule": "DR-10",
+      "success": true,
+      "unexpected": 0,
+      "examples": [],
+      "observed": null
+    },
+    {
+      "table": "anime_clean",
+      "check": "expect_column_values_to_not_be_null",
+      "column": "score",
+      "rule": "DR-10",
+      "success": true,
+      "unexpected": 0,
+      "examples": [],
+      "observed": null
+    },
+    {
+      "table": "anime_clean",
+      "check": "expect_column_values_to_be_between",
+      "column": "score",
+      "rule": "DR-10",
+      "success": true,
+      "unexpected": 0,
+      "examples": [],
+      "observed": null
+    },
+    {
+      "table": "anime_clean",
+      "check": "expect_column_values_to_be_in_set",
+      "column": "type",
+      "rule": "DR-3",
+      "success": true,
+      "unexpected": 0,
+      "examples": [],
+      "observed": null
+    },
+    {
+      "table": "anime_clean",
+      "check": "expect_column_values_to_not_match_regex",
+      "column": "rating",
+      "rule": "DR-3",
+      "success": true,
+      "unexpected": 0,
+      "examples": [],
+      "observed": null
+    },
+    {
+      "table": "anime_clean",
+      "check": "expect_column_values_to_not_match_regex",
+      "column": "genres",
+      "rule": "DR-3, DR-4",
+      "success": true,
+      "unexpected": 0,
+      "examples": [],
+      "observed": null
+    },
+    {
+      "table": "anime_clean",
+      "check": "expect_column_values_to_not_be_null",
+      "column": "year",
+      "rule": "DR-10",
+      "success": true,
+      "unexpected": 0,
+      "examples": [],
+      "observed": null
+    },
+    {
+      "table": "anime_clean",
+      "check": "expect_column_values_to_be_between",
+      "column": "year",
+      "rule": "DR-5",
+      "success": true,
+      "unexpected": 0,
+      "examples": [],
+      "observed": null
+    },
+    {
+      "table": "anime_clean",
+      "check": "expect_column_values_to_be_in_set",
+      "column": "season",
+      "rule": "DR-5",
+      "success": true,
+      "unexpected": 0,
+      "examples": [],
+      "observed": null
+    },
+    {
+      "table": "anime_clean",
+      "check": "expect_column_values_to_not_be_null",
+      "column": "season",
+      "rule": "DR-5",
+      "success": true,
+      "unexpected": 223,
+      "examples": [
+        "nan",
+        "nan",
+        "nan",
+        "nan",
+        "nan"
+      ],
+      "observed": null
+    },
+    {
+      "table": "anime_clean",
+      "check": "expect_column_values_to_be_between",
+      "column": "duration_min",
+      "rule": "DR-5",
+      "success": true,
+      "unexpected": 0,
+      "examples": [],
+      "observed": null
+    },
+    {
+      "table": "anime_clean",
+      "check": "expect_column_values_to_be_between",
+      "column": "episodes",
+      "rule": "FR-5",
+      "success": true,
+      "unexpected": 0,
+      "examples": [],
+      "observed": null
+    }
+  ]
+}

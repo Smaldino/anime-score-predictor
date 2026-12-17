@@ -16,6 +16,22 @@ stages:
       - reports/prepare_report.json:
           cache: false          # small, kept in Git
 
+  validate_clean:
+    desc: Great Expectations checks on the cleaned table (DR-3, DR-4, DR-5, DR-10)
+    cmd: >-
+      python -m anime_score.validation clean
+      --last-year ${validate.last_year}
+      --min-season-share ${validate.min_season_share}
+    deps:
+      - anime_score/validation.py
+      - data/interim/anime_clean.csv
+    params:
+      - validate.last_year
+      - validate.min_season_share
+    outs:
+      - reports/data_validation/clean.json:
+          cache: false
+
   split:
     desc: Split by start year into train, validation and test
     cmd: >-
@@ -25,6 +41,7 @@ stages:
     deps:
       - anime_score/split.py
       - data/interim/anime_clean.csv
+      - reports/data_validation/clean.json  # runs only after the clean data passed
     params:
       - split
     outs:
@@ -32,10 +49,32 @@ stages:
       - data/processed/validation.csv
       - data/processed/test.csv
 
+  validate_split:
+    desc: Great Expectations checks on the three splits (DR-7, DR-8)
+    cmd: >-
+      python -m anime_score.validation split
+      --last-train-year ${split.last_train_year}
+      --last-val-year ${split.last_val_year}
+      --min-train-per-group ${validate.min_train_per_group}
+      --min-test-per-group ${validate.min_test_per_group}
+    deps:
+      - anime_score/validation.py
+      - data/processed/train.csv
+      - data/processed/validation.csv
+      - data/processed/test.csv
+    params:
+      - split
+      - validate.min_train_per_group
+      - validate.min_test_per_group
+    outs:
+      - reports/data_validation/split.json:
+          cache: false
+
   train:
     desc: Fit features + model on the training years, save them as one file
     cmd: python -m anime_score.modeling.train   # settings read from params.yaml
     deps:
+      - reports/data_validation/split.json  # runs only after the splits passed
       - anime_score/features.py
       - anime_score/modeling/train.py
       - data/processed/train.csv
