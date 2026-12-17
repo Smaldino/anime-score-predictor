@@ -37,8 +37,15 @@ requires-python = "~=3.12.0"
 [tool.ruff]
 line-length = 99
 src = ["anime_score"]
-# Code checked by Ruff: the package, the exploration scripts and the tests (decision 27).
-include = ["pyproject.toml", "anime_score/**/*.py", "notebooks/**/*.py", "tests/**/*.py"]
+# Code checked by Ruff: the package, the exploration scripts, the QA scripts and the tests
+# (decision 27).
+include = [
+    "pyproject.toml",
+    "anime_score/**/*.py",
+    "notebooks/**/*.py",
+    "qa/**/*.py",
+    "tests/**/*.py",
+]
 
 [tool.ruff.lint]
 # Rule families (decision 27; theory 3A Lab Ruff):

@@ -70,6 +70,21 @@ stages:
       - reports/data_validation/split.json:
           cache: false
 
+  deepchecks:
+    desc: Deepchecks data suites on train vs validation (a report, not a gate; docs/qa.md)
+    # Own environment: Deepchecks 0.19.1 does not work with scikit-learn 1.9 / numpy 2.
+    cmd: uv run --project qa/deepchecks --frozen python qa/deepchecks/run_checks.py
+    deps:
+      - qa/deepchecks/run_checks.py
+      - qa/deepchecks/uv.lock
+      - data/processed/train.csv
+      - data/processed/validation.csv
+    outs:
+      - reports/deepchecks/data_integrity.html   # ~4.6 MB each: in the DVC cache, not Git
+      - reports/deepchecks/train_validation.html
+      - reports/deepchecks/summary.json:
+          cache: false
+
   train:
     desc: Fit features + model on the training years, save them as one file
     cmd: python -m anime_score.modeling.train   # settings read from params.yaml
