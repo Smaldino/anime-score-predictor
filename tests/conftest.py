@@ -56,3 +56,41 @@ def make_raw() -> Callable[..., pd.DataFrame]:
         return pd.DataFrame([raw_anime(**change) for change in changes])
 
     return build
+
+
+def clean_anime(**changes: object) -> dict[str, object]:
+    """One row of the CLEAN table (the output of `prepare`), with some values changed.
+
+    The defaults are Spy x Family after cleaning: the columns of
+    anime_score.dataset.OUTPUT_COLUMNS, "Award Winning" removed, duration in minutes.
+    Used by the tests of features, evaluation and training.
+    """
+    row: dict[str, object] = {
+        "mal_id": 50265,
+        "title": "Spy x Family",
+        "score": 8.45,
+        "year": 2022,
+        "season": "spring",
+        "duration_min": 24.0,
+        "type": "TV",
+        "source": "Manga",
+        "episodes": 12.0,
+        "rating": "PG-13 - Teens 13 or older",
+        "studios": "Wit Studio, CloverWorks",
+        "producers": "TV Tokyo, Shueisha",
+        "genres": "Action, Comedy",
+        "themes": "Childcare, Super Power",
+        "demographics": "Shounen",
+    }
+    row.update(changes)
+    return row
+
+
+@pytest.fixture
+def make_clean() -> Callable[..., pd.DataFrame]:
+    """Like make_raw, but builds a CLEAN table: make_clean({}, {"mal_id": 2, "score": 6.0})."""
+
+    def build(*changes: dict[str, object]) -> pd.DataFrame:
+        return pd.DataFrame([clean_anime(**change) for change in changes])
+
+    return build
