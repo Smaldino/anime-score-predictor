@@ -62,6 +62,11 @@ testpaths = ["tests"]
 # -ra: at the end, list every test that did not pass and why.
 # --strict-markers: a misspelt marker (e.g. @pytest.mark.slwo) is an error, not ignored.
 addopts = "-ra --strict-markers"
+markers = [
+    # On the real trained model and data (DVC outputs); skipped if `dvc repro` has not run.
+    # Only these: uv run pytest -m behavioral    Everything else: uv run pytest -m "not behavioral"
+    "behavioral: CheckList-style tests of the trained model (MFT, INV; theory 3C)",
+]
 
 [tool.ruff.lint.isort]
 known-first-party = ["anime_score"]
