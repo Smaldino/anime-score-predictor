@@ -16,6 +16,7 @@ classifiers = [
     "License :: OSI Approved :: MIT License"
 ]
 dependencies = [
+    "great-expectations>=1.25.0",
     "ipython",
     "jupyterlab",
     "loguru",

@@ -1,0 +1,236 @@
+{
+  "suite": "splits",
+  "success": true,
+  "checks": 18,
+  "failed": 0,
+  "results": [
+    {
+      "table": "train",
+      "check": "expect_table_columns_to_match_ordered_list",
+      "column": null,
+      "rule": "DR-4",
+      "success": true,
+      "unexpected": null,
+      "examples": [],
+      "observed": [
+        "mal_id",
+        "title",
+        "score",
+        "year",
+        "season",
+        "duration_min",
+        "type",
+        "source",
+        "episodes",
+        "rating",
+        "studios",
+        "producers",
+        "genres",
+        "themes",
+        "demographics"
+      ]
+    },
+    {
+      "table": "train",
+      "check": "expect_table_row_count_to_be_between",
+      "column": null,
+      "rule": "DR-7",
+      "success": true,
+      "unexpected": null,
+      "examples": [],
+      "observed": 8940
+    },
+    {
+      "table": "train",
+      "check": "expect_column_values_to_be_between",
+      "column": "year",
+      "rule": "DR-7",
+      "success": true,
+      "unexpected": 0,
+      "examples": [],
+      "observed": null
+    },
+    {
+      "table": "validation",
+      "check": "expect_table_columns_to_match_ordered_list",
+      "column": null,
+      "rule": "DR-4",
+      "success": true,
+      "unexpected": null,
+      "examples": [],
+      "observed": [
+        "mal_id",
+        "title",
+        "score",
+        "year",
+        "season",
+        "duration_min",
+        "type",
+        "source",
+        "episodes",
+        "rating",
+        "studios",
+        "producers",
+        "genres",
+        "themes",
+        "demographics"
+      ]
+    },
+    {
+      "table": "validation",
+      "check": "expect_table_row_count_to_be_between",
+      "column": null,
+      "rule": "DR-7",
+      "success": true,
+      "unexpected": null,
+      "examples": [],
+      "observed": 784
+    },
+    {
+      "table": "validation",
+      "check": "expect_column_values_to_be_between",
+      "column": "year",
+      "rule": "DR-7",
+      "success": true,
+      "unexpected": 0,
+      "examples": [],
+      "observed": null
+    },
+    {
+      "table": "test",
+      "check": "expect_table_columns_to_match_ordered_list",
+      "column": null,
+      "rule": "DR-4",
+      "success": true,
+      "unexpected": null,
+      "examples": [],
+      "observed": [
+        "mal_id",
+        "title",
+        "score",
+        "year",
+        "season",
+        "duration_min",
+        "type",
+        "source",
+        "episodes",
+        "rating",
+        "studios",
+        "producers",
+        "genres",
+        "themes",
+        "demographics"
+      ]
+    },
+    {
+      "table": "test",
+      "check": "expect_table_row_count_to_be_between",
+      "column": null,
+      "rule": "DR-7",
+      "success": true,
+      "unexpected": null,
+      "examples": [],
+      "observed": 851
+    },
+    {
+      "table": "test",
+      "check": "expect_column_values_to_be_between",
+      "column": "year",
+      "rule": "DR-7",
+      "success": true,
+      "unexpected": 0,
+      "examples": [],
+      "observed": null
+    },
+    {
+      "table": "all splits",
+      "check": "expect_column_values_to_be_unique",
+      "column": "mal_id",
+      "rule": "DR-7",
+      "success": true,
+      "unexpected": 0,
+      "examples": [],
+      "observed": null
+    },
+    {
+      "table": "train: Movie",
+      "check": "expect_table_row_count_to_be_between",
+      "column": null,
+      "rule": "DR-8",
+      "success": true,
+      "unexpected": null,
+      "examples": [],
+      "observed": 1618
+    },
+    {
+      "table": "train: ONA",
+      "check": "expect_table_row_count_to_be_between",
+      "column": null,
+      "rule": "DR-8",
+      "success": true,
+      "unexpected": null,
+      "examples": [],
+      "observed": 740
+    },
+    {
+      "table": "train: OVA & specials",
+      "check": "expect_table_row_count_to_be_between",
+      "column": null,
+      "rule": "DR-8",
+      "success": true,
+      "unexpected": null,
+      "examples": [],
+      "observed": 2992
+    },
+    {
+      "table": "train: TV",
+      "check": "expect_table_row_count_to_be_between",
+      "column": null,
+      "rule": "DR-8",
+      "success": true,
+      "unexpected": null,
+      "examples": [],
+      "observed": 3590
+    },
+    {
+      "table": "test: Movie",
+      "check": "expect_table_row_count_to_be_between",
+      "column": null,
+      "rule": "DR-8",
+      "success": true,
+      "unexpected": null,
+      "examples": [],
+      "observed": 84
+    },
+    {
+      "table": "test: ONA",
+      "check": "expect_table_row_count_to_be_between",
+      "column": null,
+      "rule": "DR-8",
+      "success": true,
+      "unexpected": null,
+      "examples": [],
+      "observed": 179
+    },
+    {
+      "table": "test: OVA & specials",
+      "check": "expect_table_row_count_to_be_between",
+      "column": null,
+      "rule": "DR-8",
+      "success": true,
+      "unexpected": null,
+      "examples": [],
+      "observed": 72
+    },
+    {
+      "table": "test: TV",
+      "check": "expect_table_row_count_to_be_between",
+      "column": null,
+      "rule": "DR-8",
+      "success": true,
+      "unexpected": null,
+      "examples": [],
+      "observed": 516
+    }
+  ]
+}

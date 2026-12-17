@@ -5,6 +5,12 @@
 prepare:
   min_votes: 500          # rule A: votes needed to trust a score (DR-2)
 
+validate:                 # Great Expectations checks (decision 29), see anime_score/validation.py
+  last_year: 2025         # DR-1: latest start year in the July 2025 snapshot
+  min_season_share: 0.95  # DR-5: at least 95% of anime have a season (year-only dates excepted)
+  min_train_per_group: 100 # DR-8: anime per group (TV, Movie, ONA, OVA & specials) in train
+  min_test_per_group: 30  # DR-8: ... and in test
+
 split:                    # decision 11, DR-7
   last_train_year: 2020   # train: up to this start year
   last_val_year: 2022     # validation: after train, up to this year; test: after it

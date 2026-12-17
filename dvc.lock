@@ -35,6 +35,10 @@ stages:
       hash: md5
       md5: 87602c38b55da7ec51c21bb4f52ce9cc
       size: 1848519
+    - path: reports/data_validation/clean.json
+      hash: md5
+      md5: 21e510de8f2f6f7b826b4a5d14057fcf
+      size: 4024
     params:
       params.yaml:
         split:
@@ -68,6 +72,10 @@ stages:
       hash: md5
       md5: 747b356c5de87a1c8f38ef078ce8b520
       size: 1515954
+    - path: reports/data_validation/split.json
+      hash: md5
+      md5: 0231ecc14a1b1b60de96c68932c290b0
+      size: 5166
     params:
       params.yaml:
         features:
@@ -95,7 +103,7 @@ stages:
       size: 1144770
     - path: models/model_info.json
       hash: md5
-      md5: e44442e06e866fd658f638c44907443d
+      md5: 6134fe65a276073e82de43d22db3471c
       size: 820
   evaluate:
     cmd: python -m anime_score.modeling.evaluate --recent-from-year 2018 
@@ -148,3 +156,56 @@ stages:
       hash: md5
       md5: f0912bc100ee1fe7724898b9a824c9ac
       size: 962
+  validate_clean:
+    cmd: python -m anime_score.validation clean --last-year 2025 
+      --min-season-share 0.95
+    deps:
+    - path: anime_score/validation.py
+      hash: md5
+      md5: 2169bf8344bb1ae5e2383eb0a0eba42c
+      size: 11554
+    - path: data/interim/anime_clean.csv
+      hash: md5
+      md5: 87602c38b55da7ec51c21bb4f52ce9cc
+      size: 1848519
+    params:
+      params.yaml:
+        validate.last_year: 2025
+        validate.min_season_share: 0.95
+    outs:
+    - path: reports/data_validation/clean.json
+      hash: md5
+      md5: 21e510de8f2f6f7b826b4a5d14057fcf
+      size: 4024
+  validate_split:
+    cmd: python -m anime_score.validation split --last-train-year 2020 
+      --last-val-year 2022 --min-train-per-group 100 --min-test-per-group 30
+    deps:
+    - path: anime_score/validation.py
+      hash: md5
+      md5: 2169bf8344bb1ae5e2383eb0a0eba42c
+      size: 11554
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 215692f4485584c024b6c6bf52f4aa00
+      size: 181894
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 747b356c5de87a1c8f38ef078ce8b520
+      size: 1515954
+    - path: data/processed/validation.csv
+      hash: md5
+      md5: 28cdd312229f5a704802ef34f915e06a
+      size: 150905
+    params:
+      params.yaml:
+        split:
+          last_train_year: 2020
+          last_val_year: 2022
+        validate.min_test_per_group: 30
+        validate.min_train_per_group: 100
+    outs:
+    - path: reports/data_validation/split.json
+      hash: md5
+      md5: 0231ecc14a1b1b60de96c68932c290b0
+      size: 5166
