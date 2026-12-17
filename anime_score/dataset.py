@@ -210,8 +210,10 @@ def clean(raw: pd.DataFrame, min_votes: int) -> tuple[pd.DataFrame, list[dict]]:
     df = df[df["type"].isin(KEEP_TYPES)]  # rule C
     record("C: real shows only", df)
 
-    is_adult = df["rating"].fillna("").str.startswith(ADULT_RATING_PREFIX)
-    is_adult |= df["genres"].map(lambda text: has_label(text, ADULT_GENRE))
+    is_adult = df["rating"].fillna("").str.startswith(ADULT_RATING_PREFIX).astype(bool)
+    # astype(bool): on an empty table, map() gives an untyped column, and combining it
+    # with a True/False column is deprecated in pandas (found by tests/test_dataset.py).
+    is_adult |= df["genres"].map(lambda text: has_label(text, ADULT_GENRE)).astype(bool)
     df = df[~is_adult]  # rule D
     record("D: no adult titles", df)
 

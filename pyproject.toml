@@ -48,6 +48,13 @@ include = ["pyproject.toml", "anime_score/**/*.py", "notebooks/**/*.py", "tests/
 #   UP    pyupgrade: old syntax that has a modern replacement
 select = ["E", "W", "F", "I", "B", "UP"]
 
+[tool.pytest.ini_options]
+# `uv run pytest` runs every test_*.py file in tests/ (theory 3A Lab Pytest).
+testpaths = ["tests"]
+# -ra: at the end, list every test that did not pass and why.
+# --strict-markers: a misspelt marker (e.g. @pytest.mark.slwo) is an error, not ignored.
+addopts = "-ra --strict-markers"
+
 [tool.ruff.lint.isort]
 known-first-party = ["anime_score"]
 force-sort-within-sections = true
