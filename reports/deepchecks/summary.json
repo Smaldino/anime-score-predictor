@@ -1,0 +1,271 @@
+{
+  "data": {
+    "train": 8940,
+    "validation": 784
+  },
+  "suites": [
+    {
+      "file": "data_integrity.html",
+      "suite": "Data Integrity Suite",
+      "counts": {
+        "pass": 10,
+        "fail": 0,
+        "no condition": 1,
+        "not run": 1
+      },
+      "checks": [
+        {
+          "check": "Single Value in Column",
+          "status": "pass",
+          "conditions": [
+            {
+              "condition": "Does not contain only a single value",
+              "passed": true,
+              "details": "Passed for 13 relevant columns"
+            }
+          ]
+        },
+        {
+          "check": "Special Characters",
+          "status": "pass",
+          "conditions": [
+            {
+              "condition": "Ratio of samples containing solely special character is less or equal to 0.1%",
+              "passed": true,
+              "details": "Passed for 13 relevant columns"
+            }
+          ]
+        },
+        {
+          "check": "Mixed Nulls",
+          "status": "pass",
+          "conditions": [
+            {
+              "condition": "Number of different null types is less or equal to 1",
+              "passed": true,
+              "details": "Passed for 13 relevant columns"
+            }
+          ]
+        },
+        {
+          "check": "Mixed Data Types",
+          "status": "pass",
+          "conditions": [
+            {
+              "condition": "Rare data types in column are either more than 10% or less than 1% of the data",
+              "passed": true,
+              "details": "13 columns passed: found 0 columns with negligible types mix, and 13 columns without any types mix"
+            }
+          ]
+        },
+        {
+          "check": "String Mismatch",
+          "status": "pass",
+          "conditions": [
+            {
+              "condition": "No string variants",
+              "passed": true,
+              "details": "Passed for 1 relevant column"
+            }
+          ]
+        },
+        {
+          "check": "Data Duplicates",
+          "status": "pass",
+          "conditions": [
+            {
+              "condition": "Duplicate data ratio is less or equal to 5%",
+              "passed": true,
+              "details": "Found 0.01% duplicate data"
+            }
+          ]
+        },
+        {
+          "check": "String Length Out Of Bounds",
+          "status": "pass",
+          "conditions": [
+            {
+              "condition": "Ratio of string length outliers is less or equal to 0%",
+              "passed": true,
+              "details": "No relevant columns to check were found"
+            }
+          ]
+        },
+        {
+          "check": "Feature Label Correlation",
+          "status": "pass",
+          "conditions": [
+            {
+              "condition": "Features' Predictive Power Score is less than 0.8",
+              "passed": true,
+              "details": "Passed for 12 relevant columns"
+            }
+          ]
+        },
+        {
+          "check": "Feature-Feature Correlation",
+          "status": "pass",
+          "conditions": [
+            {
+              "condition": "Not more than 0 pairs are correlated above 0.9",
+              "passed": true,
+              "details": "All correlations are less than 0.9 except pairs []"
+            }
+          ]
+        },
+        {
+          "check": "Identifier Label Correlation",
+          "status": "pass",
+          "conditions": [
+            {
+              "condition": "Identifier columns PPS is less or equal to 0",
+              "passed": true,
+              "details": "Passed for 1 relevant column"
+            }
+          ]
+        },
+        {
+          "check": "Outlier Sample Detection",
+          "status": "no condition",
+          "conditions": []
+        },
+        {
+          "check": "Conflicting Labels - Train Dataset",
+          "status": "not run",
+          "reason": "Check is irrelevant for regression tasks"
+        }
+      ]
+    },
+    {
+      "file": "train_validation.html",
+      "suite": "Train Test Validation Suite",
+      "counts": {
+        "pass": 5,
+        "fail": 4,
+        "no condition": 0,
+        "not run": 3
+      },
+      "checks": [
+        {
+          "check": "New Category Train Test",
+          "status": "fail",
+          "conditions": [
+            {
+              "condition": "Ratio of samples with a new category is less or equal to 0%",
+              "passed": false,
+              "details": "Found 4 features with ratio of new categories above threshold: \n{'producers': '49.36%', 'studios': '17.22%', 'themes': '8.67%', 'genres': '2.04%'}"
+            }
+          ]
+        },
+        {
+          "check": "Feature Drift",
+          "status": "fail",
+          "conditions": [
+            {
+              "condition": "categorical drift score < 0.2 and numerical drift score < 0.2",
+              "passed": false,
+              "details": "Failed for 5 out of 12 columns.\nFound 4 categorical columns with Cramer's V above threshold: {'type': '0.35', 'source': '0.24', 'rating': '0.28', 'studios': '0.27'}\nFound 1 numeric columns with Kolmogorov-Smirnov above threshold: {'year': '1'}"
+            }
+          ]
+        },
+        {
+          "check": "Label Drift",
+          "status": "fail",
+          "conditions": [
+            {
+              "condition": "Label drift score < 0.15",
+              "passed": false,
+              "details": "Label's drift score Kolmogorov-Smirnov is 0.15"
+            }
+          ]
+        },
+        {
+          "check": "Multivariate Drift",
+          "status": "fail",
+          "conditions": [
+            {
+              "condition": "Drift value is less than 0.25",
+              "passed": false,
+              "details": "Found drift value of: 1, corresponding to a domain classifier AUC of: 1"
+            }
+          ]
+        },
+        {
+          "check": "Datasets Size Comparison",
+          "status": "pass",
+          "conditions": [
+            {
+              "condition": "Test-Train size ratio is greater than 0.01",
+              "passed": true,
+              "details": "Test-Train size ratio is 0.09"
+            }
+          ]
+        },
+        {
+          "check": "String Mismatch Comparison",
+          "status": "pass",
+          "conditions": [
+            {
+              "condition": "No new variants allowed in test data",
+              "passed": true,
+              "details": "Passed for 9 relevant columns"
+            }
+          ]
+        },
+        {
+          "check": "Index Train-Test Leakage",
+          "status": "pass",
+          "conditions": [
+            {
+              "condition": "Ratio of leaking indices is less or equal to 0%",
+              "passed": true,
+              "details": "No index leakage found"
+            }
+          ]
+        },
+        {
+          "check": "Train Test Samples Mix",
+          "status": "pass",
+          "conditions": [
+            {
+              "condition": "Percentage of test data samples that appear in train data is less or equal to 5%",
+              "passed": true,
+              "details": "No samples mix found"
+            }
+          ]
+        },
+        {
+          "check": "Feature Label Correlation Change",
+          "status": "pass",
+          "conditions": [
+            {
+              "condition": "Train-Test features' Predictive Power Score difference is less than 0.2",
+              "passed": true,
+              "details": "Passed for 12 relevant columns"
+            },
+            {
+              "condition": "Train features' Predictive Power Score is less than 0.7",
+              "passed": true,
+              "details": "Passed for 12 relevant columns"
+            }
+          ]
+        },
+        {
+          "check": "New Label Train Test",
+          "status": "not run",
+          "reason": "Check is irrelevant for regression tasks"
+        },
+        {
+          "check": "Date Train Test Leakage Duplicates",
+          "status": "not run",
+          "reason": "Dataset does not contain a datetime"
+        },
+        {
+          "check": "Date Train Test Leakage Overlap",
+          "status": "not run",
+          "reason": "Dataset does not contain a datetime"
+        }
+      ]
+    }
+  ]
+}

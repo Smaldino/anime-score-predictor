@@ -1,0 +1,26 @@
+# A separate, small environment just for Deepchecks (see docs/qa.md).
+#
+# Deepchecks 0.19.1 (December 2024, the latest release) cannot even be imported next to
+# the project's scikit-learn 1.9, numpy 2 and pandas 3: it asks scikit-learn for a scorer
+# called "max_error" that no longer exists, and uses np.Inf, removed in numpy 2.
+# So it runs here, with the last versions it works with, on the data files only.
+# It never loads the model (a scikit-learn 1.9 file cannot be read by 1.5).
+#
+# Used by the `deepchecks` stage in dvc.yaml:  uv run --project qa/deepchecks ...
+[project]
+name = "anime-score-deepchecks"
+version = "0.1.0"
+description = "Deepchecks data suites for the anime-score-predictor splits"
+requires-python = "~=3.12.0"
+dependencies = [
+    "deepchecks==0.19.1",
+    "scikit-learn==1.5.2",   # < 1.6: still has the scorer names Deepchecks uses
+    "pandas==2.3.3",         # < 3
+    "numpy==1.26.4",         # < 2: Deepchecks uses np.Inf
+    "scipy==1.13.1",         # last scipy that works with numpy 1.26 here
+    "plotly==5.24.1",        # < 6: plotly 6 needs anywidget for Deepchecks' figures
+    "setuptools==80.10.2",   # < 81: Deepchecks imports pkg_resources
+]
+
+[tool.uv]
+package = false   # a set of scripts, not an installable package

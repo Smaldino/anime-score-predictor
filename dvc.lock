@@ -209,3 +209,36 @@ stages:
       hash: md5
       md5: 0231ecc14a1b1b60de96c68932c290b0
       size: 5166
+  deepchecks:
+    cmd: uv run --project qa/deepchecks --frozen python 
+      qa/deepchecks/run_checks.py
+    deps:
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 747b356c5de87a1c8f38ef078ce8b520
+      size: 1515954
+    - path: data/processed/validation.csv
+      hash: md5
+      md5: 28cdd312229f5a704802ef34f915e06a
+      size: 150905
+    - path: qa/deepchecks/run_checks.py
+      hash: md5
+      md5: c104aa46f1f0c07ab9de725e69a89639
+      size: 5966
+    - path: qa/deepchecks/uv.lock
+      hash: md5
+      md5: 4f429d64effee251a65cc312890c1621
+      size: 173694
+    outs:
+    - path: reports/deepchecks/data_integrity.html
+      hash: md5
+      md5: d507507aec9382aaf443e132d1913bab
+      size: 4630214
+    - path: reports/deepchecks/summary.json
+      hash: md5
+      md5: d7ab807f1fd969540008375cb8e3904b
+      size: 8226
+    - path: reports/deepchecks/train_validation.html
+      hash: md5
+      md5: cba7746062ec2d763cd3995440f023c5
+      size: 4715957
